@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive Anchor Viewer</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: rgba(255, 255, 255, 0.045);
+      --panel-strong: rgba(255, 255, 255, 0.075);
+      --line: rgba(255, 255, 255, 0.085);
+      --text: #f4f4ef;
+      --muted: rgba(244, 244, 239, 0.72);
+      --soft: rgba(244, 244, 239, 0.5);
+      --accent: #f28e2b;
+      --accent-2: #4e79a7;
+      --accent-3: #e15759;
+      --radius: 22px;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.52);
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(78, 121, 167, 0.14), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(242, 142, 43, 0.12), transparent 24%),
+        radial-gradient(circle at 55% 70%, rgba(225, 87, 89, 0.12), transparent 20%),
+        linear-gradient(180deg, #070707 0%, #040404 100%);
+      overflow-x: hidden;
+    }
+    .shell { max-width: 1520px; margin: 0 auto; padding: 28px 28px 36px; }
+    .hero { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+    .title-wrap { padding: 6px 2px 8px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px;
+      border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
+      letter-spacing: 0.14em; text-transform: uppercase; font-size: 11px; background: rgba(255, 255, 255, 0.03);
+    }
+    .eyebrow::before {
+      content: ""; width: 7px; height: 7px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #ffd166); box-shadow: 0 0 14px rgba(242, 142, 43, 0.7);
+    }
+    h1 { margin: 18px 0 12px; font-size: clamp(34px, 5vw, 72px); line-height: 0.95; letter-spacing: -0.05em; }
+    .subtitle { max-width: 58ch; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
+    .hero-note { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px;
+      border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.03);
+      color: var(--text); font-size: 13px; white-space: nowrap;
+    }
+    .chip strong { font-weight: 700; color: #fff; }
+    .stage {
+      min-height: 180px; border: 1px solid var(--line); border-radius: 28px;
+      background:
+        radial-gradient(circle at 24% 32%, rgba(242, 142, 43, 0.24), transparent 12%),
+        radial-gradient(circle at 70% 24%, rgba(78, 121, 167, 0.16), transparent 18%),
+        radial-gradient(circle at 58% 65%, rgba(225, 87, 89, 0.18), transparent 14%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.02));
+      box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    .stage::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, transparent 0 24%, rgba(255, 255, 255, 0.02) 24% 24.5%, transparent 24.5% 100%),
+        linear-gradient(transparent 0 28%, rgba(255, 255, 255, 0.02) 28% 28.5%, transparent 28.5% 100%);
+      pointer-events: none; opacity: 0.6;
+    }
+    .stage-grid { display: grid; grid-template-columns: 320px 1fr; min-height: 100%; }
+    .sidebar {
+      padding: 24px 20px; border-right: 1px solid var(--line); background: rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(10px);
+    }
+    .viewer { padding: 22px; display: grid; gap: 16px; align-content: start; position: relative; }
+    .viewer-card {
+      min-height: 520px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .viewer-card::after {
+      content: ""; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 52px 52px; opacity: 0.18; pointer-events: none;
+    }
+    #plotlyViewer { width: 100%; height: 100%; position: absolute; inset: 0; z-index: 1; }
+    .viewer-topline { display: flex; justify-content: space-between; gap: 14px; align-items: center; margin-bottom: 12px; }
+    .viewer-title { font-size: 30px; line-height: 1.05; letter-spacing: -0.04em; margin: 0; }
+    .viewer-meta { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .legend-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .legend { border: 1px solid var(--line); border-radius: 20px; background: rgba(255, 255, 255, 0.03); padding: 14px 16px; min-height: 112px; }
+    .legend h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: -0.02em; }
+    .legend p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .controls { display: grid; gap: 14px; }
+    .control-group { padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .control-group:last-child { border-bottom: 0; padding-bottom: 0; }
+    .control-label { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--soft); margin-bottom: 10px; }
+    .segmented { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg-btn {
+      appearance: none; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03);
+      color: var(--text); padding: 10px 12px; border-radius: 14px; font: inherit; font-size: 13px; cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .seg-btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.06); }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(242,142,43,0.18), rgba(225,87,89,0.16));
+      border-color: rgba(242,142,43,0.5); box-shadow: 0 0 0 1px rgba(242,142,43,0.08) inset;
+    }
+    .field { display: grid; gap: 8px; }
+    .field input[type="text"], .field input[type="range"], .field select {
+      width: 100%; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04);
+      color: var(--text); border-radius: 14px; padding: 11px 12px; font: inherit; outline: none;
+    }
+    .field input[type="range"] { padding: 0; }
+    .field input[type="text"]::placeholder { color: rgba(244,244,239,0.35); }
+    .field select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03)),
+        rgba(255,255,255,0.04);
+      color: #f7f7f0;
+      font-size: 17px;
+      padding: 14px 44px 14px 16px;
+    }
+    .field select option {
+      background: #171717;
+      color: #f4f4ef;
+    }
+    .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .toggle {
+      display: flex; align-items: center; gap: 12px; color: var(--text);
+      font-size: 16px; line-height: 1.35; padding: 4px 0;
+    }
+    .toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .control-group.hidden { display: none; }
+    .toggle.hidden { display: none; }
+    .mono { font-family: var(--mono); letter-spacing: 0.01em; font-size: 13px; color: #f7f7f0; }
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); color: var(--text); font-size: 12px;
+    }
+    .mode-pill::before {
+      content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--accent-2); box-shadow: 0 0 16px rgba(78,121,167,.6);
+    }
+    .preview-box {
+      min-height: 120px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03); overflow: hidden; display: grid; place-items: center;
+    }
+    .preview-box img { width: 100%; display: block; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    .stat {
+      padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.025);
+    }
+    .stat .k { font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: .12em; }
+    .stat .v { font-size: 16px; margin-top: 4px; color: #fff; }
+    .compare-shell {
+      margin-top: 22px; border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.018));
+      overflow: hidden;
+    }
+    .compare-head {
+      padding: 24px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: end;
+    }
+    .compare-title { margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; }
+    .compare-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 66ch; }
+    .compare-controls { display: grid; gap: 12px; }
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 20px 24px 24px; }
+    .compare-card {
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 24px;
+      background: rgba(255,255,255,0.025); padding: 16px; overflow: hidden;
+    }
+    .compare-kicker { color: var(--soft); font-size: 11px; text-transform: uppercase; letter-spacing: .16em; margin-bottom: 8px; }
+    .compare-card h3 { margin: 0; font-size: 24px; letter-spacing: -0.03em; }
+    .compare-card p { margin: 8px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .compare-plot {
+      height: 460px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      overflow: hidden;
+    }
+    .compare-note {
+      margin: 0 24px 24px; padding: 16px 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.025); color: var(--muted); font-size: 13px; line-height: 1.7;
+    }
+    @media (max-width: 1100px) {
+      .hero, .stage-grid, .legend-row { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
+      .compare-head, .compare-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .shell { padding: 18px; }
+      h1 { font-size: 38px; }
+      .viewer-title { font-size: 24px; }
+      .stats { grid-template-columns: 1fr; }
+      .compare-title { font-size: 24px; }
+      .compare-plot { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="title-wrap">
+        <div class="eyebrow">Interactive Anchor Viewer</div>
+        <h1>Explore anchors, gaussians, and self-attention in one place.</h1>
+        <p class="subtitle">
+          Real data version backed by exported AnchorGS scene JSONs. The left panel controls
+          scene selection, query token, visualization mode, and context toggles. The right panel
+          renders the current state through Plotly.
+        </p>
+        <div class="hero-note">
+          <span class="chip"><strong>Model</strong> AnchorGS</span>
+          <span class="chip"><strong>Modes</strong> 4</span>
+          <span class="chip"><strong>Backend</strong> Plotly.react</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-grid">
+          <aside class="sidebar">
+            <div class="controls">
+              <div class="control-group">
+                <div class="control-label">Scene</div>
+                <div class="field">
+                  <select id="sceneSelect"></select>
+                </div>
+                <div class="preview-box" style="margin-top:10px;">
+                  <img id="scenePreview" alt="scene preview" />
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">Anchor token</div>
+                <div class="row">
+                  <div class="field">
+                    <input id="anchorInput" type="text" value="666" placeholder="e.g. 666" />
+                  </div>
+                  <button class="seg-btn" id="randomBtn">Random</button>
+                </div>
+                <div class="segmented" style="margin-top:10px;">
+                  <button class="seg-btn" id="prevBtn">Prev</button>
+                  <button class="seg-btn" id="nextBtn">Next</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">Visualization mode</div>
+                <div class="segmented" id="modeGroup">
+                  <button class="seg-btn" data-mode="anchors">All Anchors</button>
+                  <button class="seg-btn" data-mode="gaussians">All Gaussians</button>
+                  <button class="seg-btn active" data-mode="anchor-gs">Anchor → GS</button>
+                  <button class="seg-btn" data-mode="selfattn">Self-Attn Top-K</button>
+                </div>
+              </div>
+
+              <div class="control-group" id="topkGroup">
+                <div class="control-label">Self-attn top-k</div>
+                <div class="field">
+                  <input id="topkRange" type="range" min="1" max="128" value="128" />
+                </div>
+                <div class="mono">Top-K = <span id="topkValue">128</span></div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">Display toggles</div>
+                <label class="toggle" id="toggleRowCams"><input type="checkbox" checked id="toggleCams"> Input cameras</label>
+                <label class="toggle" id="toggleRowAllAnchors"><input type="checkbox" checked id="toggleAllAnchors"> All anchors</label>
+                <label class="toggle" id="toggleRowAllGs"><input type="checkbox" checked id="toggleAllGs"> All Gaussians</label>
+                <label class="toggle" id="toggleRowRadius"><input type="checkbox" id="toggleRadius"> Anchor radius</label>
+              </div>
+            </div>
+          </aside>
+
+          <section class="viewer">
+            <div class="viewer-topline">
+              <div>
+                <h2 class="viewer-title" id="viewerTitle">Anchor-centered Gaussian group</h2>
+                <div class="viewer-meta" id="viewerMeta">
+                  Selected anchor decodes a local Gaussian group around a refined 3D anchor state.
+                </div>
+              </div>
+              <div class="mode-pill" id="modePill">Anchor → GS</div>
+            </div>
+
+            <div class="stats">
+              <div class="stat"><div class="k">Scene</div><div class="v" id="statScene">-</div></div>
+              <div class="stat"><div class="k">Anchors</div><div class="v" id="statAnchors">-</div></div>
+              <div class="stat"><div class="k">Gaussians</div><div class="v" id="statGaussians">-</div></div>
+            </div>
+
+            <div class="viewer-card">
+              <div id="plotlyViewer"></div>
+            </div>
+
+            <div class="legend-row">
+              <div class="legend">
+                <h3>Current selection</h3>
+                <p id="legendLeft">
+                  Query anchor 666 is highlighted in red. Child Gaussians appear in warm orange,
+                  while the context cloud stays in low-opacity gray.
+                </p>
+              </div>
+              <div class="legend">
+                <h3>Interaction hint</h3>
+                <p id="legendRight">
+                  Use mode switches to change the emphasis. "Anchor → GS" is the default because
+                  it best communicates AnchorGS design.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="compare-shell">
+      <div class="compare-head">
+        <div>
+          <h2 class="compare-title">TokenGS vs AnchorGS</h2>
+          <p class="compare-subtitle">
+            Compare token-level Gaussian organization directly in 3D. <strong>By default</strong>, both panels show
+            <strong>only the full Gaussian cloud</strong>. Enter a <strong>query index</strong> to
+            <strong>highlight the corresponding Gaussian group</strong> on top of the background scene.
+          </p>
+        </div>
+        <div class="compare-controls">
+          <div class="field">
+            <input id="compareQueryInput" type="text" placeholder="Leave empty for GS only" />
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <article class="compare-card">
+          <div class="compare-kicker">Left</div>
+          <h3>TokenGS</h3>
+          <p>All TokenGS Gaussians stay visible as the global organization baseline. Query-specific GS are highlighted in orange.</p>
+          <div class="compare-plot" id="comparePlotTokenGS"></div>
+        </article>
+
+        <article class="compare-card">
+          <div class="compare-kicker">Right</div>
+          <h3>AnchorGS</h3>
+          <p>All AnchorGS Gaussians stay visible as the global organization baseline. Query-specific GS are highlighted in orange.</p>
+          <div class="compare-plot" id="comparePlotAnchorGS"></div>
+        </article>
+      </div>
+
+      <div class="compare-note">
+        Global GS remain visible in both panels at all times. Adding a query index overlays only the corresponding GS group, making local organization differences readable without losing the full-scene context.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const modes = {
+      anchors: {
+        pill: 'All Anchors',
+        title: 'All anchors in 3D space',
+        meta: 'Show the full anchor layout as a spatial prior.',
+        left: 'All anchors are shown as a neutral gray global cloud. This mode focuses on spatial distribution, not a selected query.',
+        right: 'Use anchor radius here to inspect how anchor support varies across the full layout.',
+      },
+      gaussians: {
+        pill: 'All Gaussians',
+        title: 'Full Gaussian cloud',
+        meta: 'Show the final renderable primitive layout.',
+        left: 'All Gaussian centers form the final scene representation. Use low opacity for context.',
+        right: 'This mode is useful for checking whether the reconstructed geometry is coherent.',
+      },
+      'anchor-gs': {
+        pill: 'Anchor → GS',
+        title: 'Anchor-centered Gaussian group',
+        meta: 'A selected anchor and the Gaussian group decoded from it.',
+        left: 'The query anchor is shown in red, and its child Gaussians are shown in orange over the scene context.',
+        right: 'This mode best exposes AnchorGS: each token decodes a local Gaussian group around its 3D anchor.',
+      },
+      selfattn: {
+        pill: 'Self-Attn Top-K',
+        title: 'Position-aware self-attention',
+        meta: 'A selected token connected to its top-k attended anchors.',
+        left: 'The query anchor remains red, query child Gaussians remain orange, and top-k attended anchors are colored by self-attention weight.',
+        right: 'This mode reveals how tokens communicate in the current 3D anchor layout.',
+      },
+    };
+
+    const state = {
+      manifest: null,
+      sceneMeta: null,
+      sceneData: null,
+      compare: {
+        tokenManifest: null,
+        anchorManifest: null,
+        tokenScene: null,
+        anchorScene: null,
+        queryIdx: null,
+      },
+      mode: 'anchor-gs',
+      queryIdx: 666,
+      topk: 128,
+      toggles: {
+        cams: true,
+        allAnchors: true,
+        allGs: true,
+        radius: false,
+      },
+    };
+
+    const el = {
+      sceneSelect: document.getElementById('sceneSelect'),
+      scenePreview: document.getElementById('scenePreview'),
+      anchorInput: document.getElementById('anchorInput'),
+      randomBtn: document.getElementById('randomBtn'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      modeGroup: document.getElementById('modeGroup'),
+      topkGroup: document.getElementById('topkGroup'),
+      topkRange: document.getElementById('topkRange'),
+      topkValue: document.getElementById('topkValue'),
+      toggleCams: document.getElementById('toggleCams'),
+      toggleRowCams: document.getElementById('toggleRowCams'),
+      toggleAllAnchors: document.getElementById('toggleAllAnchors'),
+      toggleRowAllAnchors: document.getElementById('toggleRowAllAnchors'),
+      toggleAllGs: document.getElementById('toggleAllGs'),
+      toggleRowAllGs: document.getElementById('toggleRowAllGs'),
+      toggleRadius: document.getElementById('toggleRadius'),
+      toggleRowRadius: document.getElementById('toggleRowRadius'),
+      viewerTitle: document.getElementById('viewerTitle'),
+      viewerMeta: document.getElementById('viewerMeta'),
+      legendLeft: document.getElementById('legendLeft'),
+      legendRight: document.getElementById('legendRight'),
+      modePill: document.getElementById('modePill'),
+      plotlyViewer: document.getElementById('plotlyViewer'),
+      statScene: document.getElementById('statScene'),
+      statAnchors: document.getElementById('statAnchors'),
+      statGaussians: document.getElementById('statGaussians'),
+      compareQueryInput: document.getElementById('compareQueryInput'),
+      comparePlotTokenGS: document.getElementById('comparePlotTokenGS'),
+      comparePlotAnchorGS: document.getElementById('comparePlotAnchorGS'),
+    };
+
+    function clampQuery(q) {
+      const n = state.sceneData?.num_anchors ?? 1;
+      return Math.max(0, Math.min(n - 1, q));
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const m = modes[mode];
+      el.viewerTitle.textContent = m.title;
+      el.viewerMeta.textContent = m.meta;
+      el.legendLeft.textContent = m.left;
+      el.legendRight.textContent = m.right;
+      el.modePill.textContent = m.pill;
+      el.modeGroup.querySelectorAll('button[data-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      syncToggleVisibility();
+      renderPlot();
+    }
+
+    function setToggleRowVisible(rowEl, visible) {
+      rowEl.classList.toggle('hidden', !visible);
+    }
+
+    function syncToggleVisibility() {
+      const mode = state.mode;
+      el.topkGroup.classList.toggle('hidden', mode !== 'selfattn');
+      setToggleRowVisible(el.toggleRowCams, true);
+      setToggleRowVisible(el.toggleRowAllAnchors, mode === 'anchor-gs');
+      setToggleRowVisible(el.toggleRowAllGs, mode === 'anchor-gs');
+      setToggleRowVisible(el.toggleRowRadius, mode === 'anchor-gs');
+    }
+
+    function getSceneBasePath() {
+      return './anchorgs_radius/';
+    }
+
+    function getCompareBasePaths() {
+      return {
+        token: './tokenGS/',
+        anchor: './anchorgs_radius/',
+      };
+    }
+
+    async function loadManifest() {
+      const res = await fetch(`${getSceneBasePath()}manifest.json`);
+      if (!res.ok) throw new Error('failed to load manifest.json');
+      state.manifest = await res.json();
+      el.sceneSelect.innerHTML = '';
+      state.manifest.scenes.forEach((scene, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${scene.scene_id}`;
+        el.sceneSelect.appendChild(opt);
+      });
+    }
+
+    async function loadScene(index) {
+      state.sceneMeta = state.manifest.scenes[index];
+      const res = await fetch(`${getSceneBasePath()}${state.sceneMeta.path}`);
+      if (!res.ok) throw new Error(`failed to load ${state.sceneMeta.path}`);
+      state.sceneData = await res.json();
+      state.queryIdx = clampQuery(parseInt(el.anchorInput.value || '0', 10));
+      el.anchorInput.value = state.queryIdx;
+      el.scenePreview.src = `${getSceneBasePath()}${state.sceneMeta.scene_id}/${state.sceneData.preview_image}`;
+      el.statScene.textContent = state.sceneData.scene_id;
+      el.statAnchors.textContent = state.sceneData.num_anchors;
+      el.statGaussians.textContent = state.sceneData.all_gs_xyz.length;
+      const maxTopk = Math.min(state.sceneData.self_topk_ids[0]?.length || 1, 128);
+      el.topkRange.max = String(maxTopk);
+      state.topk = Math.min(state.topk, maxTopk);
+      el.topkRange.value = state.topk;
+      el.topkValue.textContent = state.topk;
+      renderPlot();
+      await loadCompareData(index);
+    }
+
+    async function loadCompareData(index) {
+      const base = getCompareBasePaths();
+      const [tokenManifestRes, anchorManifestRes] = await Promise.all([
+        fetch(`${base.token}manifest.json`),
+        fetch(`${base.anchor}manifest.json`),
+      ]);
+      if (!tokenManifestRes.ok) throw new Error('failed to load TokenGS manifest');
+      if (!anchorManifestRes.ok) throw new Error('failed to load AnchorGS comparison manifest');
+      state.compare.tokenManifest = await tokenManifestRes.json();
+      state.compare.anchorManifest = await anchorManifestRes.json();
+
+      const tokenMeta = state.compare.tokenManifest.scenes[index];
+      const anchorMeta = state.compare.anchorManifest.scenes[index];
+      if (!tokenMeta || !anchorMeta) throw new Error(`comparison scene index ${index} missing`);
+
+      const [tokenSceneRes, anchorSceneRes] = await Promise.all([
+        fetch(`${base.token}${tokenMeta.path}`),
+        fetch(`${base.anchor}${anchorMeta.path}`),
+      ]);
+      if (!tokenSceneRes.ok) throw new Error(`failed to load ${tokenMeta.path}`);
+      if (!anchorSceneRes.ok) throw new Error(`failed to load ${anchorMeta.path}`);
+      state.compare.tokenScene = await tokenSceneRes.json();
+      state.compare.anchorScene = await anchorSceneRes.json();
+
+      const maxQ = Math.min(
+        state.compare.tokenScene.num_tokens ?? state.compare.tokenScene.num_anchors ?? 0,
+        state.compare.anchorScene.num_anchors ?? state.compare.anchorScene.num_tokens ?? 0,
+      );
+      renderComparePlots();
+    }
+
+    function makeCameraWireframe(c2w, scale = 0.05) {
+      const pts = [
+        [0.0, 0.0, 0.0],
+        [-0.5 * scale, -0.5 * scale, 1.0 * scale],
+        [ 0.5 * scale, -0.5 * scale, 1.0 * scale],
+        [ 0.5 * scale,  0.5 * scale, 1.0 * scale],
+        [-0.5 * scale,  0.5 * scale, 1.0 * scale],
+      ];
+      const ptsWorld = pts.map((p) => {
+        const x = c2w[0][0] * p[0] + c2w[0][1] * p[1] + c2w[0][2] * p[2] + c2w[0][3];
+        const y = c2w[1][0] * p[0] + c2w[1][1] * p[1] + c2w[1][2] * p[2] + c2w[1][3];
+        const z = c2w[2][0] * p[0] + c2w[2][1] * p[1] + c2w[2][2] * p[2] + c2w[2][3];
+        return [x, y, z];
+      });
+      return ptsWorld;
+    }
+
+    function addCameraTraces(data, c2w, color = '#4E79A7', showLegend = false) {
+      const [o, tl, tr, br, bl] = makeCameraWireframe(c2w, 0.05);
+      const edges = [[o, tl], [o, tr], [o, br], [o, bl], [tl, tr], [tr, br], [br, bl], [bl, tl]];
+      const xs = [], ys = [], zs = [];
+      edges.forEach(([a, b]) => {
+        xs.push(a[0], b[0], null);
+        ys.push(a[1], b[1], null);
+        zs.push(a[2], b[2], null);
+      });
+      data.push({
+        type: 'scatter3d',
+        mode: 'lines',
+        x: xs, y: ys, z: zs,
+        line: { color, width: 4 },
+        hoverinfo: 'skip',
+        showlegend: showLegend,
+        name: 'Input cameras',
+      });
+    }
+
+    function addContextAnchors(data, scene) {
+      data.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: scene.all_anchor_xyz.map(p => p[0]),
+        y: scene.all_anchor_xyz.map(p => p[1]),
+        z: scene.all_anchor_xyz.map(p => p[2]),
+        marker: { size: 3.2, color: 'rgba(100,100,100,0.58)', opacity: 0.58 },
+        hoverinfo: 'skip',
+        showlegend: false,
+      });
+    }
+
+    function addContextGs(data, scene) {
+      data.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: scene.all_gs_context_xyz.map(p => p[0]),
+        y: scene.all_gs_context_xyz.map(p => p[1]),
+        z: scene.all_gs_context_xyz.map(p => p[2]),
+        marker: {
+          size: 2,
+          color: scene.all_gs_context_rgb.map(rgb => `rgb(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)})`),
+          opacity: 0.18,
+        },
+        hoverinfo: 'skip',
+        showlegend: false,
+      });
+    }
+
+    function addQueryAnchor(data, scene, queryIdx) {
+      const q = scene.all_anchor_xyz[queryIdx];
+      data.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: [q[0]], y: [q[1]], z: [q[2]],
+        marker: {
+          size: 10,
+          color: '#E15759',
+          opacity: 1,
+          symbol: 'circle',
+          line: { color: 'black', width: 2 },
+        },
+        hovertemplate: `query anchor ${queryIdx}<extra></extra>`,
+        showlegend: false,
+      });
+    }
+
+    function childGsForQuery(scene, queryIdx) {
+      const xs = [], ys = [], zs = [];
+      const owner = scene.gs_owner_anchor_idx || scene.gs_owner_token_idx || scene.gs_owner_idx;
+      if (!owner) return { xs, ys, zs };
+      for (let i = 0; i < owner.length; i += 1) {
+        if (owner[i] === queryIdx) {
+          xs.push(scene.all_gs_xyz[i][0]);
+          ys.push(scene.all_gs_xyz[i][1]);
+          zs.push(scene.all_gs_xyz[i][2]);
+        }
+      }
+      return { xs, ys, zs };
+    }
+
+    function addQueryGs(data, scene, queryIdx) {
+      const gs = childGsForQuery(scene, queryIdx);
+      data.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: gs.xs, y: gs.ys, z: gs.zs,
+        marker: { size: 4, color: '#F28E2B', opacity: 0.9 },
+        hoverinfo: 'skip',
+        showlegend: false,
+      });
+    }
+
+    function addAnchorRadius(data, scene, queryIdx) {
+      if (!scene.anchor_radius) return;
+      const q = scene.all_anchor_xyz[queryIdx];
+      const radius = scene.anchor_radius[queryIdx];
+      const nTheta = 28;
+      const nPhi = 16;
+      const xs = [];
+      const ys = [];
+      const zs = [];
+      const iIdx = [];
+      const jIdx = [];
+      const kIdx = [];
+      for (let pi = 0; pi < nPhi; pi += 1) {
+        const phi = Math.PI * pi / (nPhi - 1);
+        for (let ti = 0; ti < nTheta; ti += 1) {
+          const theta = 2 * Math.PI * ti / (nTheta - 1);
+          xs.push(q[0] + radius * Math.sin(phi) * Math.cos(theta));
+          ys.push(q[1] + radius * Math.sin(phi) * Math.sin(theta));
+          zs.push(q[2] + radius * Math.cos(phi));
+        }
+      }
+      for (let pi = 0; pi < nPhi - 1; pi += 1) {
+        for (let ti = 0; ti < nTheta - 1; ti += 1) {
+          const a = pi * nTheta + ti;
+          const b = a + 1;
+          const c = a + nTheta;
+          const d = c + 1;
+          iIdx.push(a, a);
+          jIdx.push(c, d);
+          kIdx.push(d, b);
+        }
+      }
+      data.push({
+        type: 'mesh3d',
+        x: xs,
+        y: ys,
+        z: zs,
+        i: iIdx,
+        j: jIdx,
+        k: kIdx,
+        opacity: 0.24,
+        color: 'rgba(225,87,89,0.30)',
+        hovertemplate: `anchor radius=${radius.toFixed(4)}<extra></extra>`,
+        flatshading: false,
+        lighting: {
+          ambient: 0.8,
+          diffuse: 0.45,
+          fresnel: 0.08,
+          roughness: 0.95,
+          specular: 0.05,
+        },
+        lightposition: { x: 200, y: 200, z: 200 },
+      });
+    }
+
+    function addAllAnchorsMode(data, scene) {
+      data.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: scene.all_anchor_xyz.map(p => p[0]),
+        y: scene.all_anchor_xyz.map(p => p[1]),
+        z: scene.all_anchor_xyz.map(p => p[2]),
+        marker: { size: 3.2, color: 'rgba(108,108,108,0.72)', opacity: 0.72 },
+        hoverinfo: 'skip',
+        showlegend: false,
+      });
+    }
+
+    function addAllGaussiansMode(data, scene) {
+      data.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: scene.all_gs_context_xyz.map(p => p[0]),
+        y: scene.all_gs_context_xyz.map(p => p[1]),
+        z: scene.all_gs_context_xyz.map(p => p[2]),
+        marker: {
+          size: 2,
+          color: scene.all_gs_context_rgb.map(rgb => `rgb(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)})`),
+          opacity: 0.32,
+        },
+        hoverinfo: 'skip',
+        showlegend: false,
+      });
+    }
+
+    function addSelfAttnMode(data, scene, queryIdx, topk) {
+      const q = scene.all_anchor_xyz[queryIdx];
+      const ids = scene.self_topk_ids[queryIdx].slice(0, topk);
+      const w = scene.self_topk_weights[queryIdx].slice(0, topk);
+      const minW = Math.min(...w);
+      const maxW = Math.max(...w);
+      const wn = w.map(v => (v - minW) / (maxW - minW + 1e-8));
+
+      data.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: ids.map(i => scene.all_anchor_xyz[i][0]),
+        y: ids.map(i => scene.all_anchor_xyz[i][1]),
+        z: ids.map(i => scene.all_anchor_xyz[i][2]),
+        marker: {
+          size: wn.map(v => 5 + 8 * v),
+          color: w,
+          colorscale: 'Plasma',
+          opacity: 0.95,
+          colorbar: {
+            orientation: 'h',
+            thickness: 16,
+            len: 0.26,
+            x: 0.97,
+            xanchor: 'right',
+            y: 0.015,
+            yanchor: 'bottom',
+            tickfont: { color: '#f4f4ef', size: 12 },
+            outlinecolor: 'rgba(255,255,255,0.22)',
+            outlinewidth: 1,
+            bgcolor: 'rgba(8,8,8,0.20)',
+          },
+        },
+        text: ids.map((id, idx) => `id=${id}, attn=${w[idx].toFixed(5)}`),
+        hovertemplate: '%{text}<extra></extra>',
+        showlegend: false,
+      });
+
+      ids.forEach((id, idx) => {
+        const p = scene.all_anchor_xyz[id];
+        data.push({
+          type: 'scatter3d',
+          mode: 'lines',
+          x: [q[0], p[0]],
+          y: [q[1], p[1]],
+          z: [q[2], p[2]],
+          line: {
+            color: `rgba(225,87,89,${(0.18 + 0.55 * wn[idx]).toFixed(3)})`,
+            width: 1 + 5 * wn[idx],
+          },
+          hoverinfo: 'skip',
+          showlegend: false,
+        });
+      });
+    }
+
+    function buildData() {
+      const scene = state.sceneData;
+      const queryIdx = state.queryIdx;
+      const data = [];
+
+      if (state.toggles.cams) {
+        scene.c2w_input.forEach((c2w, idx) => addCameraTraces(data, c2w, '#4E79A7', idx === 0));
+      }
+
+      if (state.mode === 'anchors') {
+        addAllAnchorsMode(data, scene);
+        if (state.toggles.radius) addAnchorRadius(data, scene, queryIdx);
+      } else if (state.mode === 'gaussians') {
+        addAllGaussiansMode(data, scene);
+      } else if (state.mode === 'anchor-gs') {
+        if (state.toggles.allGs) addContextGs(data, scene);
+        if (state.toggles.allAnchors) addContextAnchors(data, scene);
+        addQueryGs(data, scene, queryIdx);
+        addQueryAnchor(data, scene, queryIdx);
+        if (state.toggles.radius) addAnchorRadius(data, scene, queryIdx);
+      } else if (state.mode === 'selfattn') {
+        addContextAnchors(data, scene);
+        addSelfAttnMode(data, scene, queryIdx, state.topk);
+        addQueryAnchor(data, scene, queryIdx);
+        addQueryGs(data, scene, queryIdx);
+      }
+
+      return data;
+    }
+
+    function plotLayout() {
+      return {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        showlegend: false,
+        margin: { l: 0, r: 0, t: 0, b: 28 },
+        scene: {
+          xaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
+          yaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
+          zaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
+          bgcolor: 'rgba(255,255,255,0)',
+          aspectmode: 'data',
+          dragmode: 'orbit',
+          camera: {
+            eye: { x: 1.6, y: 1.45, z: 1.2 },
+            up: { x: 0, y: 0, z: 1 },
+          },
+        },
+      };
+    }
+
+    function comparePlotLayout() {
+      return {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        showlegend: false,
+        margin: { l: 0, r: 0, t: 0, b: 0 },
+        scene: {
+          xaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
+          yaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
+          zaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
+          bgcolor: 'rgba(255,255,255,0)',
+          aspectmode: 'data',
+          dragmode: 'orbit',
+          camera: {
+            eye: { x: 1.45, y: 1.25, z: 1.05 },
+            up: { x: 0, y: 0, z: 1 },
+          },
+        },
+      };
+    }
+
+    function renderPlot() {
+      if (!state.sceneData) return;
+      Plotly.react(el.plotlyViewer, buildData(), plotLayout(), { displayModeBar: false, responsive: true });
+    }
+
+    function buildCompareData(scene, queryIdx) {
+      const data = [];
+      data.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: scene.all_gs_xyz.map(p => p[0]),
+        y: scene.all_gs_xyz.map(p => p[1]),
+        z: scene.all_gs_xyz.map(p => p[2]),
+        marker: {
+          size: 2,
+          color: scene.all_gs_rgb.map(rgb => `rgb(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)})`),
+          opacity: 0.12,
+        },
+        hoverinfo: 'skip',
+        showlegend: false,
+      });
+
+      if (Number.isInteger(queryIdx) && queryIdx >= 0) {
+        const gs = childGsForQuery(scene, queryIdx);
+        data.push({
+          type: 'scatter3d',
+          mode: 'markers',
+          x: gs.xs,
+          y: gs.ys,
+          z: gs.zs,
+          marker: {
+            size: 4.6,
+            color: '#F28E2B',
+            opacity: 0.92,
+          },
+          hovertemplate: `query=${queryIdx}<extra></extra>`,
+          showlegend: false,
+        });
+      }
+      return data;
+    }
+
+    function renderComparePlots() {
+      if (!state.compare.tokenScene || !state.compare.anchorScene) return;
+      const q = state.compare.queryIdx;
+      Plotly.react(
+        el.comparePlotTokenGS,
+        buildCompareData(state.compare.tokenScene, q),
+        comparePlotLayout(),
+        { displayModeBar: false, responsive: true },
+      );
+      Plotly.react(
+        el.comparePlotAnchorGS,
+        buildCompareData(state.compare.anchorScene, q),
+        comparePlotLayout(),
+        { displayModeBar: false, responsive: true },
+      );
+    }
+
+    function attachEvents() {
+      el.sceneSelect.addEventListener('change', async (e) => {
+        await loadScene(parseInt(e.target.value, 10));
+      });
+      el.anchorInput.addEventListener('change', () => {
+        state.queryIdx = clampQuery(parseInt(el.anchorInput.value || '0', 10));
+        el.anchorInput.value = state.queryIdx;
+        renderPlot();
+      });
+      el.randomBtn.addEventListener('click', () => {
+        state.queryIdx = Math.floor(Math.random() * (state.sceneData?.num_anchors ?? 1));
+        el.anchorInput.value = state.queryIdx;
+        renderPlot();
+      });
+      el.prevBtn.addEventListener('click', () => {
+        state.queryIdx = clampQuery(state.queryIdx - 1);
+        el.anchorInput.value = state.queryIdx;
+        renderPlot();
+      });
+      el.nextBtn.addEventListener('click', () => {
+        state.queryIdx = clampQuery(state.queryIdx + 1);
+        el.anchorInput.value = state.queryIdx;
+        renderPlot();
+      });
+      el.modeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-mode]');
+        if (!btn) return;
+        setMode(btn.dataset.mode);
+      });
+      el.topkRange.addEventListener('input', () => {
+        state.topk = parseInt(el.topkRange.value, 10);
+        el.topkValue.textContent = state.topk;
+        if (state.mode === 'selfattn') renderPlot();
+      });
+      el.toggleCams.addEventListener('change', () => { state.toggles.cams = el.toggleCams.checked; renderPlot(); });
+      el.toggleAllAnchors.addEventListener('change', () => { state.toggles.allAnchors = el.toggleAllAnchors.checked; renderPlot(); });
+      el.toggleAllGs.addEventListener('change', () => { state.toggles.allGs = el.toggleAllGs.checked; renderPlot(); });
+      el.toggleRadius.addEventListener('change', () => { state.toggles.radius = el.toggleRadius.checked; renderPlot(); });
+      el.compareQueryInput.addEventListener('change', () => {
+        const raw = el.compareQueryInput.value.trim();
+        if (raw === '') {
+          state.compare.queryIdx = null;
+        } else {
+          const parsed = parseInt(raw, 10);
+          state.compare.queryIdx = Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+        }
+        renderComparePlots();
+      });
+    }
+
+    async function boot() {
+      await loadManifest();
+      attachEvents();
+      setMode('anchor-gs');
+      await loadScene(0);
+    }
+
+    boot().catch((err) => {
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
