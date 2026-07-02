@@ -7,18 +7,18 @@
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
-      --bg: #050505;
-      --panel: rgba(255, 255, 255, 0.045);
-      --panel-strong: rgba(255, 255, 255, 0.075);
-      --line: rgba(255, 255, 255, 0.085);
-      --text: #f4f4ef;
-      --muted: rgba(244, 244, 239, 0.72);
-      --soft: rgba(244, 244, 239, 0.5);
-      --accent: #f28e2b;
-      --accent-2: #4e79a7;
-      --accent-3: #e15759;
+      --bg: #f5f0e8;
+      --panel: rgba(255, 255, 255, 0.78);
+      --panel-strong: rgba(255, 255, 255, 0.92);
+      --line: rgba(70, 56, 40, 0.12);
+      --text: #201914;
+      --muted: rgba(32, 25, 20, 0.7);
+      --soft: rgba(32, 25, 20, 0.46);
+      --accent: #c8792a;
+      --accent-2: #5f86a6;
+      --accent-3: #c85b4a;
       --radius: 22px;
-      --shadow: 0 24px 80px rgba(0, 0, 0, 0.52);
+      --shadow: 0 20px 56px rgba(97, 73, 46, 0.12);
       --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
     }
@@ -29,10 +29,10 @@
       font-family: var(--font);
       color: var(--text);
       background:
-        radial-gradient(circle at 20% 10%, rgba(78, 121, 167, 0.14), transparent 28%),
-        radial-gradient(circle at 85% 15%, rgba(242, 142, 43, 0.12), transparent 24%),
-        radial-gradient(circle at 55% 70%, rgba(225, 87, 89, 0.12), transparent 20%),
-        linear-gradient(180deg, #070707 0%, #040404 100%);
+        radial-gradient(circle at 16% 8%, rgba(95, 134, 166, 0.16), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(200, 121, 42, 0.12), transparent 22%),
+        radial-gradient(circle at 60% 72%, rgba(200, 91, 74, 0.08), transparent 18%),
+        linear-gradient(180deg, #f8f4ee 0%, #f1e9de 100%);
       overflow-x: hidden;
     }
     .shell { max-width: 1520px; margin: 0 auto; padding: 28px 28px 36px; }
@@ -41,61 +41,71 @@
     .eyebrow {
       display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px;
       border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
-      letter-spacing: 0.14em; text-transform: uppercase; font-size: 11px; background: rgba(255, 255, 255, 0.03);
+      letter-spacing: 0.14em; text-transform: uppercase; font-size: 11px; background: rgba(255, 255, 255, 0.48);
     }
     .eyebrow::before {
       content: ""; width: 7px; height: 7px; border-radius: 999px;
-      background: linear-gradient(135deg, var(--accent), #ffd166); box-shadow: 0 0 14px rgba(242, 142, 43, 0.7);
+      background: linear-gradient(135deg, var(--accent), #efc07f); box-shadow: 0 0 0 4px rgba(200, 121, 42, 0.12);
     }
     h1 { margin: 18px 0 12px; font-size: clamp(34px, 5vw, 72px); line-height: 0.95; letter-spacing: -0.05em; }
     .subtitle { max-width: 58ch; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
     .hero-note { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-tools { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .theme-inline {
+      display: inline-flex; align-items: center; gap: 10px; padding: 4px 10px; min-height: 40px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+    }
+    .theme-inline-label {
+      font-size: 13px; font-weight: 700; color: var(--text); line-height: 1;
+    }
+    .theme-inline .segmented { gap: 6px; }
+    .theme-inline .seg-btn { padding: 5px 11px; border-radius: 999px; font-size: 12px; line-height: 1; }
     .chip {
       display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px;
-      border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.03);
-      color: var(--text); font-size: 13px; white-space: nowrap;
+      border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.52);
+      color: var(--text); font-size: 13px; white-space: nowrap; min-height: 40px;
     }
-    .chip strong { font-weight: 700; color: #fff; }
+    .chip strong { font-weight: 700; color: #16110d; }
     .stage {
       min-height: 180px; border: 1px solid var(--line); border-radius: 28px;
       background:
-        radial-gradient(circle at 24% 32%, rgba(242, 142, 43, 0.24), transparent 12%),
-        radial-gradient(circle at 70% 24%, rgba(78, 121, 167, 0.16), transparent 18%),
-        radial-gradient(circle at 58% 65%, rgba(225, 87, 89, 0.18), transparent 14%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.02));
+        radial-gradient(circle at 24% 32%, rgba(200, 121, 42, 0.14), transparent 12%),
+        radial-gradient(circle at 70% 24%, rgba(95, 134, 166, 0.14), transparent 18%),
+        radial-gradient(circle at 58% 65%, rgba(200, 91, 74, 0.09), transparent 14%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(250, 246, 240, 0.92));
       box-shadow: var(--shadow); position: relative; overflow: hidden;
     }
     .stage::before {
       content: ""; position: absolute; inset: 0;
       background:
-        linear-gradient(90deg, transparent 0 24%, rgba(255, 255, 255, 0.02) 24% 24.5%, transparent 24.5% 100%),
-        linear-gradient(transparent 0 28%, rgba(255, 255, 255, 0.02) 28% 28.5%, transparent 28.5% 100%);
+        linear-gradient(90deg, transparent 0 24%, rgba(93, 72, 52, 0.025) 24% 24.5%, transparent 24.5% 100%),
+        linear-gradient(transparent 0 28%, rgba(93, 72, 52, 0.025) 28% 28.5%, transparent 28.5% 100%);
       pointer-events: none; opacity: 0.6;
     }
     .stage-grid { display: grid; grid-template-columns: 320px 1fr; min-height: 100%; }
     .sidebar {
-      padding: 24px 20px; border-right: 1px solid var(--line); background: rgba(255, 255, 255, 0.025);
+      padding: 24px 20px; border-right: 1px solid var(--line); background: rgba(255, 252, 247, 0.78);
       backdrop-filter: blur(10px);
     }
     .viewer { padding: 22px; display: grid; gap: 16px; align-content: start; position: relative; }
     .viewer-card {
       min-height: 520px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.08);
-      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-      position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(248,243,236,0.96));
+      position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.74);
     }
     .viewer-card::after {
       content: ""; position: absolute; inset: 0;
       background-image:
-        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-      background-size: 52px 52px; opacity: 0.18; pointer-events: none;
+        linear-gradient(rgba(84,62,42,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(84,62,42,0.03) 1px, transparent 1px);
+      background-size: 52px 52px; opacity: 0.32; pointer-events: none;
     }
     #plotlyViewer { width: 100%; height: 100%; position: absolute; inset: 0; z-index: 1; }
     .viewer-topline { display: flex; justify-content: space-between; gap: 14px; align-items: center; margin-bottom: 12px; }
     .viewer-title { font-size: 30px; line-height: 1.05; letter-spacing: -0.04em; margin: 0; }
     .viewer-meta { color: var(--muted); font-size: 13px; line-height: 1.5; }
     .legend-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .legend { border: 1px solid var(--line); border-radius: 20px; background: rgba(255, 255, 255, 0.03); padding: 14px 16px; min-height: 112px; }
+    .legend { border: 1px solid var(--line); border-radius: 20px; background: rgba(255, 255, 255, 0.58); padding: 14px 16px; min-height: 112px; }
     .legend h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: -0.02em; }
     .legend p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
     .controls { display: grid; gap: 14px; }
@@ -104,36 +114,36 @@
     .control-label { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--soft); margin-bottom: 10px; }
     .segmented { display: flex; flex-wrap: wrap; gap: 8px; }
     .seg-btn {
-      appearance: none; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03);
+      appearance: none; border: 1px solid rgba(74,58,42,0.12); background: rgba(255,255,255,0.54);
       color: var(--text); padding: 10px 12px; border-radius: 14px; font: inherit; font-size: 13px; cursor: pointer;
       transition: transform .18s ease, background .18s ease, border-color .18s ease;
     }
-    .seg-btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.06); }
+    .seg-btn:hover { transform: translateY(-1px); border-color: rgba(74,58,42,0.22); background: rgba(255,255,255,0.78); }
     .seg-btn.active {
-      background: linear-gradient(135deg, rgba(242,142,43,0.18), rgba(225,87,89,0.16));
-      border-color: rgba(242,142,43,0.5); box-shadow: 0 0 0 1px rgba(242,142,43,0.08) inset;
+      background: linear-gradient(135deg, rgba(200,121,42,0.16), rgba(95,134,166,0.12));
+      border-color: rgba(200,121,42,0.38); box-shadow: 0 0 0 1px rgba(200,121,42,0.10) inset;
     }
     .field { display: grid; gap: 8px; }
     .field input[type="text"], .field input[type="range"], .field select {
-      width: 100%; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04);
+      width: 100%; border: 1px solid rgba(74,58,42,0.14); background: rgba(255,255,255,0.62);
       color: var(--text); border-radius: 14px; padding: 11px 12px; font: inherit; outline: none;
     }
     .field input[type="range"] { padding: 0; }
-    .field input[type="text"]::placeholder { color: rgba(244,244,239,0.35); }
+    .field input[type="text"]::placeholder { color: rgba(32,25,20,0.32); }
     .field select {
       appearance: none;
       -webkit-appearance: none;
       -moz-appearance: none;
       background:
-        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03)),
-        rgba(255,255,255,0.04);
-      color: #f7f7f0;
+        linear-gradient(180deg, rgba(255,255,255,0.84), rgba(247,240,231,0.92)),
+        rgba(255,255,255,0.64);
+      color: #201914;
       font-size: 17px;
       padding: 14px 44px 14px 16px;
     }
     .field select option {
-      background: #171717;
-      color: #f4f4ef;
+      background: #faf5ee;
+      color: #201914;
     }
     .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .toggle {
@@ -143,29 +153,29 @@
     .toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
     .control-group.hidden { display: none; }
     .toggle.hidden { display: none; }
-    .mono { font-family: var(--mono); letter-spacing: 0.01em; font-size: 13px; color: #f7f7f0; }
+    .mono { font-family: var(--mono); letter-spacing: 0.01em; font-size: 13px; color: var(--text); }
     .mode-pill {
       display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); color: var(--text); font-size: 12px;
+      border: 1px solid rgba(74,58,42,0.12); background: rgba(255,255,255,0.62); color: var(--text); font-size: 12px;
     }
     .mode-pill::before {
-      content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--accent-2); box-shadow: 0 0 16px rgba(78,121,167,.6);
+      content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--accent-2); box-shadow: 0 0 0 5px rgba(95,134,166,.14);
     }
     .preview-box {
       min-height: 120px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.03); overflow: hidden; display: grid; place-items: center;
+      background: rgba(255,255,255,0.58); overflow: hidden; display: grid; place-items: center;
     }
     .preview-box img { width: 100%; display: block; }
     .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
     .stat {
       padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.025);
+      background: rgba(255,255,255,0.56);
     }
     .stat .k { font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: .12em; }
-    .stat .v { font-size: 16px; margin-top: 4px; color: #fff; }
+    .stat .v { font-size: 16px; margin-top: 4px; color: var(--text); }
     .compare-shell {
       margin-top: 22px; border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
-      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.018));
+      background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(245,238,228,0.94));
       overflow: hidden;
     }
     .compare-head {
@@ -178,24 +188,213 @@
     .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 20px 24px 24px; }
     .compare-card {
       border: 1px solid rgba(255,255,255,0.08); border-radius: 24px;
-      background: rgba(255,255,255,0.025); padding: 16px; overflow: hidden;
+      background: rgba(255,255,255,0.58); padding: 16px; overflow: hidden;
     }
     .compare-kicker { color: var(--soft); font-size: 11px; text-transform: uppercase; letter-spacing: .16em; margin-bottom: 8px; }
     .compare-card h3 { margin: 0; font-size: 24px; letter-spacing: -0.03em; }
     .compare-card p { margin: 8px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.65; }
     .compare-plot {
       height: 460px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
-      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(247,240,231,0.94));
       overflow: hidden;
     }
     .compare-note {
       margin: 0 24px 24px; padding: 16px 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.025); color: var(--muted); font-size: 13px; line-height: 1.7;
+      background: rgba(255,255,255,0.56); color: var(--muted); font-size: 13px; line-height: 1.7;
+    }
+    .video-shell {
+      margin-top: 22px; border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
+      background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(245,238,228,0.94));
+      overflow: hidden;
+    }
+    .video-head {
+      padding: 24px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .video-title { margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; }
+    .video-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 72ch; }
+    .scene-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 24px 0;
+    }
+    .scene-tab {
+      appearance: none; border: 1px solid rgba(74,58,42,0.12); background: rgba(255,255,255,0.54);
+      color: var(--text); padding: 9px 12px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .scene-tab:hover { transform: translateY(-1px); border-color: rgba(74,58,42,0.22); background: rgba(255,255,255,0.76); }
+    .scene-tab.active {
+      background: linear-gradient(135deg, rgba(95,134,166,0.16), rgba(200,121,42,0.10));
+      border-color: rgba(95,134,166,0.32);
+    }
+    .video-matrix {
+      display: grid; grid-template-columns: 72px repeat(2, minmax(0, 1fr)); gap: 12px 18px; padding: 18px 24px 24px;
+      align-items: start;
+    }
+    .video-col-head {
+      padding: 6px 8px 2px; text-align: center; color: var(--text);
+      font-size: 20px; font-weight: 600; letter-spacing: -0.03em; line-height: 1;
+    }
+    .video-row-head {
+      align-self: stretch;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text); font-size: 20px; font-weight: 600;
+      letter-spacing: -0.03em; line-height: 1; writing-mode: vertical-rl; text-orientation: mixed;
+    }
+    .video-card {
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 24px;
+      background: rgba(255,255,255,0.58); padding: 16px; overflow: hidden;
+    }
+    .video-frame {
+      aspect-ratio: 16 / 9; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(95,134,166,0.08), transparent 26%),
+        radial-gradient(circle at 75% 25%, rgba(200,121,42,0.05), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,0.68), rgba(246,239,230,0.92));
+      overflow: hidden; position: relative;
+    }
+    .video-frame video {
+      width: 100%; height: 100%; display: block; object-fit: cover; background: #000;
+    }
+    .video-frame video::-webkit-media-controls {
+      display: none !important;
+    }
+    .video-frame video::-webkit-media-controls-panel {
+      display: none !important;
+    }
+    .video-placeholder {
+      position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+      padding: 18px; color: var(--muted); font-size: 14px; line-height: 1.7;
+      background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(239,230,219,0.72));
+    }
+    body[data-theme="dark"] {
+      --bg: #050505;
+      --panel: rgba(255, 255, 255, 0.045);
+      --panel-strong: rgba(255, 255, 255, 0.075);
+      --line: rgba(255, 255, 255, 0.085);
+      --text: #f4f4ef;
+      --muted: rgba(244, 244, 239, 0.72);
+      --soft: rgba(244, 244, 239, 0.5);
+      --accent: #f28e2b;
+      --accent-2: #4e79a7;
+      --accent-3: #e15759;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.52);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(78, 121, 167, 0.14), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(242, 142, 43, 0.12), transparent 24%),
+        radial-gradient(circle at 55% 70%, rgba(225, 87, 89, 0.12), transparent 20%),
+        linear-gradient(180deg, #070707 0%, #040404 100%);
+    }
+    body[data-theme="dark"] .eyebrow { background: rgba(255, 255, 255, 0.03); }
+    body[data-theme="dark"] .eyebrow::before {
+      background: linear-gradient(135deg, var(--accent), #ffd166);
+      box-shadow: 0 0 14px rgba(242, 142, 43, 0.7);
+    }
+    body[data-theme="dark"] .chip { background: rgba(255, 255, 255, 0.03); }
+    body[data-theme="dark"] .chip strong { color: #fff; }
+    body[data-theme="dark"] .stage {
+      background:
+        radial-gradient(circle at 24% 32%, rgba(242, 142, 43, 0.24), transparent 12%),
+        radial-gradient(circle at 70% 24%, rgba(78, 121, 167, 0.16), transparent 18%),
+        radial-gradient(circle at 58% 65%, rgba(225, 87, 89, 0.18), transparent 14%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.02));
+    }
+    body[data-theme="dark"] .stage::before {
+      background:
+        linear-gradient(90deg, transparent 0 24%, rgba(255, 255, 255, 0.02) 24% 24.5%, transparent 24.5% 100%),
+        linear-gradient(transparent 0 28%, rgba(255, 255, 255, 0.02) 28% 28.5%, transparent 28.5% 100%);
+    }
+    body[data-theme="dark"] .sidebar { background: rgba(255, 255, 255, 0.025); }
+    body[data-theme="dark"] .viewer-card {
+      border-color: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    body[data-theme="dark"] .viewer-card::after {
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      opacity: 0.18;
+    }
+    body[data-theme="dark"] .legend { background: rgba(255, 255, 255, 0.03); }
+    body[data-theme="dark"] .seg-btn {
+      border-color: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.03);
+    }
+    body[data-theme="dark"] .seg-btn:hover {
+      border-color: rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.06);
+    }
+    body[data-theme="dark"] .seg-btn.active {
+      background: linear-gradient(135deg, rgba(242,142,43,0.18), rgba(225,87,89,0.16));
+      border-color: rgba(242,142,43,0.5);
+      box-shadow: 0 0 0 1px rgba(242,142,43,0.08) inset;
+    }
+    body[data-theme="dark"] .field input[type="text"],
+    body[data-theme="dark"] .field input[type="range"],
+    body[data-theme="dark"] .field select {
+      border-color: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+    }
+    body[data-theme="dark"] .field input[type="text"]::placeholder { color: rgba(244,244,239,0.35); }
+    body[data-theme="dark"] .field select {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03)),
+        rgba(255,255,255,0.04);
+      color: #f7f7f0;
+    }
+    body[data-theme="dark"] .field select option {
+      background: #171717;
+      color: #f4f4ef;
+    }
+    body[data-theme="dark"] .mode-pill {
+      border-color: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.03);
+    }
+    body[data-theme="dark"] .mode-pill::before { box-shadow: 0 0 16px rgba(78,121,167,.6); }
+    body[data-theme="dark"] .preview-box,
+    body[data-theme="dark"] .stat,
+    body[data-theme="dark"] .compare-card,
+    body[data-theme="dark"] .compare-note,
+    body[data-theme="dark"] .video-card {
+      background: rgba(255,255,255,0.025);
+    }
+    body[data-theme="dark"] .compare-shell,
+    body[data-theme="dark"] .video-shell {
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.018));
+    }
+    body[data-theme="dark"] .compare-plot {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    }
+    body[data-theme="dark"] .scene-tab {
+      border-color: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.03);
+    }
+    body[data-theme="dark"] .scene-tab:hover {
+      border-color: rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.06);
+    }
+    body[data-theme="dark"] .scene-tab.active {
+      background: linear-gradient(135deg, rgba(78,121,167,0.18), rgba(242,142,43,0.16));
+      border-color: rgba(78,121,167,0.42);
+    }
+    body[data-theme="dark"] .video-frame {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(78,121,167,0.12), transparent 26%),
+        radial-gradient(circle at 75% 25%, rgba(242,142,43,0.10), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    }
+    body[data-theme="dark"] .video-placeholder {
+      background: linear-gradient(180deg, rgba(4,4,4,0.12), rgba(4,4,4,0.28));
     }
     @media (max-width: 1100px) {
       .hero, .stage-grid, .legend-row { grid-template-columns: 1fr; }
       .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
       .compare-head, .compare-grid { grid-template-columns: 1fr; }
+      .video-matrix { grid-template-columns: 1fr; gap: 10px; }
+      .video-col-head { text-align: left; padding: 4px 0 0; }
+      .video-row-head {
+        justify-content: flex-start; writing-mode: horizontal-tb; text-orientation: initial;
+        letter-spacing: -0.03em; padding-top: 2px;
+      }
     }
     @media (max-width: 720px) {
       .shell { padding: 18px; }
@@ -204,10 +403,11 @@
       .stats { grid-template-columns: 1fr; }
       .compare-title { font-size: 24px; }
       .compare-plot { height: 340px; }
+      .video-title { font-size: 24px; }
     }
   </style>
 </head>
-<body>
+<body data-theme="light">
   <main class="shell">
     <section class="hero">
       <div class="title-wrap">
@@ -218,10 +418,14 @@
           scene selection, query token, visualization mode, and context toggles. The right panel
           renders the current state through Plotly.
         </p>
-        <div class="hero-note">
-          <span class="chip"><strong>Model</strong> AnchorGS</span>
-          <span class="chip"><strong>Modes</strong> 4</span>
-          <span class="chip"><strong>Backend</strong> Plotly.react</span>
+        <div class="hero-tools">
+          <div class="theme-inline">
+            <span class="theme-inline-label">Theme</span>
+            <div class="segmented" id="themeGroup">
+              <button class="seg-btn active" data-theme="light">Light</button>
+              <button class="seg-btn" data-theme="dark">Dark</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -257,8 +461,8 @@
                 <div class="control-label">Visualization mode</div>
                 <div class="segmented" id="modeGroup">
                   <button class="seg-btn" data-mode="anchors">All Anchors</button>
-                  <button class="seg-btn" data-mode="gaussians">All Gaussians</button>
-                  <button class="seg-btn active" data-mode="anchor-gs">Anchor → GS</button>
+                  <button class="seg-btn active" data-mode="gaussians">All Gaussians</button>
+                  <button class="seg-btn" data-mode="anchor-gs">Anchor → GS</button>
                   <button class="seg-btn" data-mode="selfattn">Self-Attn Top-K</button>
                 </div>
               </div>
@@ -360,6 +564,54 @@
         Global GS remain visible in both panels at all times. Adding a query index overlays only the corresponding GS group, making local organization differences readable without losing the full-scene context.
       </div>
     </section>
+
+    <section class="video-shell">
+      <div class="video-head">
+        <h2 class="video-title">Rendering & Depth Comparison</h2>
+        <p class="video-subtitle">
+          Switch scenes below and compare the two methods across RGB rendering and depth output in a fixed 2 by 2 matrix.
+        </p>
+      </div>
+
+      <div class="scene-tabs" id="videoSceneTabs"></div>
+
+      <div class="video-matrix">
+        <div></div>
+        <div class="video-col-head">TokenGS</div>
+        <div class="video-col-head">AnchorGS</div>
+
+        <div class="video-row-head">Render</div>
+        <article class="video-card">
+          <div class="video-frame">
+            <video id="videoTokenRender" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="video-placeholder" id="videoTokenRenderPlaceholder">Render video unavailable</div>
+          </div>
+        </article>
+
+        <article class="video-card">
+          <div class="video-frame">
+            <video id="videoAnchorRender" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="video-placeholder" id="videoAnchorRenderPlaceholder">Render video unavailable</div>
+          </div>
+        </article>
+
+        <div class="video-row-head">Depth</div>
+        <article class="video-card">
+          <div class="video-frame">
+            <video id="videoTokenDepth" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="video-placeholder" id="videoTokenDepthPlaceholder">Depth video unavailable</div>
+          </div>
+        </article>
+
+        <article class="video-card">
+          <div class="video-frame">
+            <video id="videoAnchorDepth" autoplay muted loop playsinline preload="metadata"></video>
+            <div class="video-placeholder" id="videoAnchorDepthPlaceholder">Depth video unavailable</div>
+          </div>
+        </article>
+      </div>
+
+    </section>
   </main>
 
   <script>
@@ -405,7 +657,11 @@
         anchorScene: null,
         queryIdx: null,
       },
-      mode: 'anchor-gs',
+      videoCompare: {
+        activeSceneId: null,
+      },
+      theme: 'light',
+      mode: 'gaussians',
       queryIdx: 666,
       topk: 128,
       toggles: {
@@ -447,11 +703,105 @@
       compareQueryInput: document.getElementById('compareQueryInput'),
       comparePlotTokenGS: document.getElementById('comparePlotTokenGS'),
       comparePlotAnchorGS: document.getElementById('comparePlotAnchorGS'),
+      themeGroup: document.getElementById('themeGroup'),
+      videoSceneTabs: document.getElementById('videoSceneTabs'),
+      videoTokenRender: document.getElementById('videoTokenRender'),
+      videoAnchorRender: document.getElementById('videoAnchorRender'),
+      videoTokenDepth: document.getElementById('videoTokenDepth'),
+      videoAnchorDepth: document.getElementById('videoAnchorDepth'),
+      videoTokenRenderPlaceholder: document.getElementById('videoTokenRenderPlaceholder'),
+      videoAnchorRenderPlaceholder: document.getElementById('videoAnchorRenderPlaceholder'),
+      videoTokenDepthPlaceholder: document.getElementById('videoTokenDepthPlaceholder'),
+      videoAnchorDepthPlaceholder: document.getElementById('videoAnchorDepthPlaceholder'),
     };
+
+    const videoCompareBasePath = './videos';
+    const defaultMainSceneId = 'scene_00001';
+    const videoCompareScenes = [
+      'scene_007',
+      'scene_008',
+      'scene_025',
+      'scene_067',
+      'scene_072',
+      'scene_082',
+      'scene_084',
+      'scene_108',
+      'scene_117',
+      'scene_126',
+    ].map((sceneId) => ({
+      id: sceneId,
+      label: sceneId,
+      tokenRender: `${videoCompareBasePath}/${sceneId}/tokengs_offical_v4-pred.mp4`,
+      anchorRender: `${videoCompareBasePath}/${sceneId}/anchorgs_raidus_finetune_80epochs-pred.mp4`,
+      tokenDepth: `${videoCompareBasePath}/${sceneId}/tokengs_offical_v4-depth.mp4`,
+      anchorDepth: `${videoCompareBasePath}/${sceneId}/anchorgs_raidus_finetune_80epochs-depth.mp4`,
+    }));
 
     function clampQuery(q) {
       const n = state.sceneData?.num_anchors ?? 1;
       return Math.max(0, Math.min(n - 1, q));
+    }
+
+    function currentThemeColors() {
+      return state.theme === 'dark'
+        ? { text: '#f4f4ef', outline: 'rgba(255,255,255,0.22)', colorbarBg: 'rgba(8,8,8,0.20)' }
+        : { text: '#201914', outline: 'rgba(70,56,40,0.18)', colorbarBg: 'rgba(255,255,255,0.62)' };
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      document.body.dataset.theme = theme;
+      el.themeGroup.querySelectorAll('button[data-theme]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.theme === theme);
+      });
+      try {
+        window.localStorage.setItem('interactive-anchor-viewer-theme', theme);
+      } catch (err) {
+        // Ignore storage failures and keep the current in-memory theme.
+      }
+      renderPlot();
+      renderComparePlots();
+    }
+
+    function setVideoSource(videoEl, placeholderEl, src) {
+      if (src) {
+        if (videoEl.getAttribute('src') !== src) {
+          videoEl.src = src;
+          videoEl.load();
+        }
+        placeholderEl.style.display = 'none';
+      } else {
+        videoEl.removeAttribute('src');
+        videoEl.load();
+        placeholderEl.style.display = '';
+      }
+    }
+
+    function renderVideoCompare() {
+      const scene = videoCompareScenes.find(item => item.id === state.videoCompare.activeSceneId) || videoCompareScenes[0];
+      if (!scene) return;
+      state.videoCompare.activeSceneId = scene.id;
+      el.videoSceneTabs.querySelectorAll('button[data-scene-id]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.sceneId === scene.id);
+      });
+      setVideoSource(el.videoTokenRender, el.videoTokenRenderPlaceholder, scene.tokenRender);
+      setVideoSource(el.videoAnchorRender, el.videoAnchorRenderPlaceholder, scene.anchorRender);
+      setVideoSource(el.videoTokenDepth, el.videoTokenDepthPlaceholder, scene.tokenDepth);
+      setVideoSource(el.videoAnchorDepth, el.videoAnchorDepthPlaceholder, scene.anchorDepth);
+    }
+
+    function initVideoCompare() {
+      el.videoSceneTabs.innerHTML = '';
+      videoCompareScenes.forEach((scene) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scene-tab';
+        btn.dataset.sceneId = scene.id;
+        btn.textContent = scene.label;
+        el.videoSceneTabs.appendChild(btn);
+      });
+      state.videoCompare.activeSceneId = videoCompareScenes[0]?.id ?? null;
+      renderVideoCompare();
     }
 
     function setMode(mode) {
@@ -498,12 +848,15 @@
       if (!res.ok) throw new Error('failed to load manifest.json');
       state.manifest = await res.json();
       el.sceneSelect.innerHTML = '';
+      let defaultIndex = 0;
       state.manifest.scenes.forEach((scene, idx) => {
         const opt = document.createElement('option');
         opt.value = idx;
         opt.textContent = `${scene.scene_id}`;
         el.sceneSelect.appendChild(opt);
+        if (scene.scene_id === defaultMainSceneId) defaultIndex = idx;
       });
+      el.sceneSelect.value = String(defaultIndex);
     }
 
     async function loadScene(index) {
@@ -754,6 +1107,7 @@
     }
 
     function addSelfAttnMode(data, scene, queryIdx, topk) {
+      const themeColors = currentThemeColors();
       const q = scene.all_anchor_xyz[queryIdx];
       const ids = scene.self_topk_ids[queryIdx].slice(0, topk);
       const w = scene.self_topk_weights[queryIdx].slice(0, topk);
@@ -780,10 +1134,10 @@
             xanchor: 'right',
             y: 0.015,
             yanchor: 'bottom',
-            tickfont: { color: '#f4f4ef', size: 12 },
-            outlinecolor: 'rgba(255,255,255,0.22)',
+            tickfont: { color: themeColors.text, size: 12 },
+            outlinecolor: themeColors.outline,
             outlinewidth: 1,
-            bgcolor: 'rgba(8,8,8,0.20)',
+            bgcolor: themeColors.colorbarBg,
           },
         },
         text: ids.map((id, idx) => `id=${id}, attn=${w[idx].toFixed(5)}`),
@@ -969,6 +1323,11 @@
         if (!btn) return;
         setMode(btn.dataset.mode);
       });
+      el.themeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-theme]');
+        if (!btn) return;
+        setTheme(btn.dataset.theme);
+      });
       el.topkRange.addEventListener('input', () => {
         state.topk = parseInt(el.topkRange.value, 10);
         el.topkValue.textContent = state.topk;
@@ -988,13 +1347,29 @@
         }
         renderComparePlots();
       });
+      el.videoSceneTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-scene-id]');
+        if (!btn) return;
+        state.videoCompare.activeSceneId = btn.dataset.sceneId;
+        renderVideoCompare();
+      });
     }
 
     async function boot() {
+      try {
+        const savedTheme = window.localStorage.getItem('interactive-anchor-viewer-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          state.theme = savedTheme;
+        }
+      } catch (err) {
+        // Ignore storage failures and continue with the default light theme.
+      }
       await loadManifest();
       attachEvents();
-      setMode('anchor-gs');
-      await loadScene(0);
+      initVideoCompare();
+      setTheme(state.theme);
+      setMode('gaussians');
+      await loadScene(parseInt(el.sceneSelect.value || '0', 10));
     }
 
     boot().catch((err) => {
