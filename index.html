@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Interactive Anchor Viewer</title>
+  <title>LocusGS</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='30' cy='28' r='6.5' fill='%236CAB11'/%3E%3Ccircle cx='30' cy='28' r='16' fill='none' stroke='%236CAB11' stroke-opacity='0.20' stroke-width='2.2'/%3E%3Cpath d='M34 31.5C36.8 33.9 40.2 36.1 44 38.1C46.8 39.6 49.7 40.9 52.5 42' fill='none' stroke='%236CAB11' stroke-opacity='0.32' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='39.2' cy='34.8' r='3.1' fill='%23C8792A'/%3E%3Ccircle cx='45.8' cy='38.6' r='2.7' fill='%23D9923B'/%3E%3Ccircle cx='52' cy='42' r='2.9' fill='%23E6B15C'/%3E%3C/svg%3E" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
@@ -35,9 +36,61 @@
         linear-gradient(180deg, #f8f4ee 0%, #f1e9de 100%);
       overflow-x: hidden;
     }
-    .shell { max-width: 1520px; margin: 0 auto; padding: 28px 28px 36px; }
-    .hero { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 22px; align-items: stretch; }
-    .title-wrap { padding: 6px 2px 8px; }
+    .shell { max-width: 1280px; margin: 0 auto; padding: 28px 28px 36px; }
+    .hero { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: stretch; position: relative; }
+    .paper-head {
+      display: grid; grid-template-columns: 1fr; gap: 16px;
+      align-items: start; padding: 4px 2px 0;
+    }
+    .paper-brand { min-width: 0; }
+    .paper-lockup { min-width: 0; max-width: 1380px; }
+    .paper-title {
+      margin: 0; font-size: clamp(28px, 3.6vw, 54px); line-height: 1.03; letter-spacing: -0.045em;
+      color: var(--text);
+    }
+    .paper-title .paper-name {
+      display: inline-flex; align-items: center; gap: 14px;
+      font-weight: 800; margin-bottom: 2px;
+      color: #6cab11;
+    }
+    .paper-title .paper-tagline {
+      display: block;
+      font-weight: 700;
+      font-size: clamp(24px, 2.2vw, 28px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+    .paper-meta {
+      margin-top: 14px; color: var(--muted); font-size: 15px; line-height: 1.6;
+    }
+    .paper-meta strong { color: #b85e13; font-weight: 700; }
+    .paper-actions {
+      margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px;
+    }
+    .paper-action {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 20px; border-radius: 999px; text-decoration: none;
+      background: #7cc100; color: white; font-weight: 700; font-size: 15px;
+      box-shadow: 0 12px 24px rgba(124, 193, 0, 0.22);
+    }
+    .paper-action.secondary {
+      background: rgba(255,255,255,0.7);
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+    .brand-mark {
+      width: 72px; height: 72px; flex: 0 0 auto; border-radius: 22px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 30% 28%, rgba(95, 134, 166, 0.18), transparent 34%),
+        radial-gradient(circle at 72% 74%, rgba(200, 121, 42, 0.14), transparent 38%),
+        linear-gradient(180deg, rgba(255,255,255,0.86), rgba(248,243,236,0.94));
+      box-shadow: var(--shadow);
+      display: grid; place-items: center;
+    }
+    .brand-mark svg { width: 42px; height: 42px; display: block; }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px;
       border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
@@ -47,19 +100,22 @@
       content: ""; width: 7px; height: 7px; border-radius: 999px;
       background: linear-gradient(135deg, var(--accent), #efc07f); box-shadow: 0 0 0 4px rgba(200, 121, 42, 0.12);
     }
-    h1 { margin: 18px 0 12px; font-size: clamp(34px, 5vw, 72px); line-height: 0.95; letter-spacing: -0.05em; }
-    .subtitle { max-width: 58ch; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
+    h1 { margin: 14px 0 8px; font-size: clamp(24px, 3.2vw, 40px); line-height: 1.02; letter-spacing: -0.04em; }
+    .subtitle { max-width: 72ch; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
     .hero-note { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
-    .hero-tools { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .hero-tools {
+      position: absolute; top: 0; right: 0; z-index: 5;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: flex-end;
+    }
     .theme-inline {
-      display: inline-flex; align-items: center; gap: 10px; padding: 4px 10px; min-height: 40px;
+      display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px; min-height: 36px;
       border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
     }
     .theme-inline-label {
-      font-size: 13px; font-weight: 700; color: var(--text); line-height: 1;
+      font-size: 12px; font-weight: 700; color: var(--text); line-height: 1;
     }
     .theme-inline .segmented { gap: 6px; }
-    .theme-inline .seg-btn { padding: 5px 11px; border-radius: 999px; font-size: 12px; line-height: 1; }
+    .theme-inline .seg-btn { padding: 4px 10px; border-radius: 999px; font-size: 12px; line-height: 1; }
     .chip {
       display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px;
       border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.52);
@@ -82,7 +138,26 @@
         linear-gradient(transparent 0 28%, rgba(93, 72, 52, 0.025) 28% 28.5%, transparent 28.5% 100%);
       pointer-events: none; opacity: 0.6;
     }
-    .stage-grid { display: grid; grid-template-columns: 320px 1fr; min-height: 100%; }
+    .stage-grid { display: grid; grid-template-columns: 300px 1fr; min-height: 100%; }
+    .viewer-shell {
+      border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
+      background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(245,238,228,0.95));
+      overflow: hidden;
+    }
+    .viewer-head {
+      padding: 24px 24px 14px; border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; gap: 20px; align-items: end;
+    }
+    .viewer-head-copy { max-width: 100ch; }
+    .viewer-kicker {
+      margin: 0 0 8px; color: var(--soft); font-size: 11px; text-transform: uppercase; letter-spacing: .16em;
+    }
+    .viewer-shell-title {
+      margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em;
+    }
+    .viewer-shell-subtitle {
+      margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7;
+    }
     .sidebar {
       padding: 24px 20px; border-right: 1px solid var(--line); background: rgba(255, 252, 247, 0.78);
       backdrop-filter: blur(10px);
@@ -178,12 +253,27 @@
       background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(245,238,228,0.94));
       overflow: hidden;
     }
+    .abstract-shell {
+      border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(246,240,232,0.96));
+      padding: 30px 42px 34px;
+    }
+    .abstract-title {
+      margin: 0; font-size: 28px; line-height: 1.05; letter-spacing: -0.03em;
+    }
+    .abstract-rule {
+      height: 1px; background: rgba(70, 56, 40, 0.12); margin: 16px 0 20px;
+    }
+    .abstract-text {
+      margin: 0; color: rgba(32, 25, 20, 0.88); font-size: 17px; line-height: 1.72; max-width: 118ch;
+    }
     .compare-head {
       padding: 24px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
       display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: end;
     }
     .compare-title { margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; }
-    .compare-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 66ch; }
+    .compare-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 96ch; }
+    .compare-subtitle-line { display: block; }
     .compare-controls { display: grid; gap: 12px; }
     .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 20px 24px 24px; }
     .compare-card {
@@ -211,7 +301,7 @@
       padding: 24px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .video-title { margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; }
-    .video-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 72ch; }
+    .video-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 96ch; }
     .scene-tabs {
       display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 24px 0;
     }
@@ -252,7 +342,7 @@
       overflow: hidden; position: relative;
     }
     .video-frame video {
-      width: 100%; height: 100%; display: block; object-fit: cover; background: #000;
+      width: 100%; height: 100%; display: block; object-fit: cover; background: transparent;
     }
     .video-frame video::-webkit-media-controls {
       display: none !important;
@@ -261,6 +351,64 @@
       display: none !important;
     }
     .video-placeholder {
+      position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+      padding: 18px; color: var(--muted); font-size: 14px; line-height: 1.7;
+      background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(239,230,219,0.72));
+    }
+    .training-shell {
+      margin-top: 22px; border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
+      background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(245,238,228,0.94));
+      overflow: hidden;
+    }
+    .training-head {
+      padding: 24px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .training-title { margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; }
+    .training-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 96ch; }
+    .training-blocks {
+      display: grid; gap: 18px; padding: 18px 24px 24px;
+    }
+    .training-block {
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 24px;
+      background: rgba(255,255,255,0.58); padding: 18px 18px 16px;
+    }
+    .training-block-head {
+      display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 14px;
+    }
+    .training-block-title {
+      margin: 0; font-size: 24px; letter-spacing: -0.03em; line-height: 1;
+    }
+    .training-block-note {
+      margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6;
+    }
+    .training-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+    }
+    .training-card {
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+      background: rgba(255,255,255,0.52); padding: 14px;
+    }
+    .training-card-title {
+      margin: 0 0 12px; font-size: 18px; letter-spacing: -0.02em; line-height: 1.1;
+    }
+    .training-frame {
+      aspect-ratio: 16 / 9; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08);
+      background:
+        radial-gradient(circle at 22% 18%, rgba(95,134,166,0.08), transparent 26%),
+        radial-gradient(circle at 74% 24%, rgba(200,121,42,0.06), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,0.68), rgba(246,239,230,0.92));
+      overflow: hidden; position: relative;
+    }
+    .training-frame video {
+      width: 100%; height: 100%; display: block; object-fit: cover; background: transparent;
+    }
+    .training-frame video::-webkit-media-controls {
+      display: none !important;
+    }
+    .training-frame video::-webkit-media-controls-panel {
+      display: none !important;
+    }
+    .training-placeholder {
       position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
       padding: 18px; color: var(--muted); font-size: 14px; line-height: 1.7;
       background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(239,230,219,0.72));
@@ -284,12 +432,25 @@
         linear-gradient(180deg, #070707 0%, #040404 100%);
     }
     body[data-theme="dark"] .eyebrow { background: rgba(255, 255, 255, 0.03); }
+    body[data-theme="dark"] .brand-mark {
+      background:
+        radial-gradient(circle at 30% 28%, rgba(78, 121, 167, 0.24), transparent 34%),
+        radial-gradient(circle at 72% 74%, rgba(242, 142, 43, 0.18), transparent 38%),
+        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    }
     body[data-theme="dark"] .eyebrow::before {
       background: linear-gradient(135deg, var(--accent), #ffd166);
       box-shadow: 0 0 14px rgba(242, 142, 43, 0.7);
     }
     body[data-theme="dark"] .chip { background: rgba(255, 255, 255, 0.03); }
     body[data-theme="dark"] .chip strong { color: #fff; }
+    body[data-theme="dark"] .paper-title .paper-name { color: #8fd63c; }
+    body[data-theme="dark"] .paper-meta strong { color: #f0a257; }
+    body[data-theme="dark"] .paper-action.secondary {
+      background: rgba(255,255,255,0.04);
+      color: #f4f4ef;
+      border-color: rgba(255,255,255,0.12);
+    }
     body[data-theme="dark"] .stage {
       background:
         radial-gradient(circle at 24% 32%, rgba(242, 142, 43, 0.24), transparent 12%),
@@ -357,10 +518,14 @@
     body[data-theme="dark"] .video-card {
       background: rgba(255,255,255,0.025);
     }
+    body[data-theme="dark"] .viewer-shell,
     body[data-theme="dark"] .compare-shell,
-    body[data-theme="dark"] .video-shell {
+    body[data-theme="dark"] .video-shell,
+    body[data-theme="dark"] .abstract-shell {
       background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.018));
     }
+    body[data-theme="dark"] .abstract-rule { background: rgba(255,255,255,0.1); }
+    body[data-theme="dark"] .abstract-text { color: rgba(244, 244, 239, 0.88); }
     body[data-theme="dark"] .compare-plot {
       background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
     }
@@ -385,8 +550,31 @@
     body[data-theme="dark"] .video-placeholder {
       background: linear-gradient(180deg, rgba(4,4,4,0.12), rgba(4,4,4,0.28));
     }
+    body[data-theme="dark"] .training-shell {
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.018));
+    }
+    body[data-theme="dark"] .training-block,
+    body[data-theme="dark"] .training-card {
+      background: rgba(255,255,255,0.03);
+      border-color: rgba(255,255,255,0.08);
+    }
+    body[data-theme="dark"] .training-frame {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(78,121,167,0.12), transparent 26%),
+        radial-gradient(circle at 75% 25%, rgba(242,142,43,0.10), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    }
+    body[data-theme="dark"] .training-placeholder {
+      background: linear-gradient(180deg, rgba(4,4,4,0.12), rgba(4,4,4,0.28));
+    }
     @media (max-width: 1100px) {
-      .hero, .stage-grid, .legend-row { grid-template-columns: 1fr; }
+      .paper-head, .stage-grid, .legend-row { grid-template-columns: 1fr; }
+      .paper-title .paper-name { gap: 12px; }
+      .viewer-head { flex-direction: column; align-items: flex-start; }
+      .hero-tools {
+        position: static;
+        justify-content: flex-start;
+      }
       .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
       .compare-head, .compare-grid { grid-template-columns: 1fr; }
       .video-matrix { grid-template-columns: 1fr; gap: 10px; }
@@ -395,29 +583,59 @@
         justify-content: flex-start; writing-mode: horizontal-tb; text-orientation: initial;
         letter-spacing: -0.03em; padding-top: 2px;
       }
+      .training-grid { grid-template-columns: 1fr; gap: 14px; }
     }
     @media (max-width: 720px) {
       .shell { padding: 18px; }
-      h1 { font-size: 38px; }
+      .brand-mark { width: 60px; height: 60px; }
+      .brand-mark svg { width: 36px; height: 36px; }
+      .paper-title { font-size: 34px; }
+      .paper-title .paper-name { margin-bottom: 2px; }
+      .paper-title .paper-tagline { font-size: 22px; white-space: normal; }
+      .paper-meta { font-size: 14px; }
+      .abstract-shell { padding: 24px 22px 26px; }
+      .abstract-title { font-size: 24px; }
+      .abstract-text { font-size: 16px; }
+      .viewer-shell-title { font-size: 24px; }
+      h1 { font-size: 30px; }
       .viewer-title { font-size: 24px; }
       .stats { grid-template-columns: 1fr; }
       .compare-title { font-size: 24px; }
       .compare-plot { height: 340px; }
       .video-title { font-size: 24px; }
+      .training-title { font-size: 24px; }
+      .training-block-title { font-size: 20px; }
+      .training-card-title { font-size: 16px; }
     }
   </style>
 </head>
 <body data-theme="light">
   <main class="shell">
     <section class="hero">
-      <div class="title-wrap">
-        <div class="eyebrow">Interactive Anchor Viewer</div>
-        <h1>Explore anchors, gaussians, and self-attention in one place.</h1>
-        <p class="subtitle">
-          Real data version backed by exported AnchorGS scene JSONs. The left panel controls
-          scene selection, query token, visualization mode, and context toggles. The right panel
-          renders the current state through Plotly.
-        </p>
+      <div class="paper-head">
+        <div class="paper-brand">
+          <div class="paper-lockup">
+            <h1 class="paper-title">
+              <span class="paper-name">
+                <span class="brand-mark" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="30" cy="28" r="6.5" fill="#6CAB11"/>
+                    <circle cx="30" cy="28" r="16" stroke="#6CAB11" stroke-opacity="0.20" stroke-width="2.2"/>
+                    <path d="M34 31.5C36.8 33.9 40.2 36.1 44 38.1C46.8 39.6 49.7 40.9 52.5 42" stroke="#6CAB11" stroke-opacity="0.32" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="39.2" cy="34.8" r="3.1" fill="#C8792A"/>
+                    <circle cx="45.8" cy="38.6" r="2.7" fill="#D9923B"/>
+                    <circle cx="52" cy="42" r="2.9" fill="#E6B15C"/>
+                  </svg>
+                </span>
+                <span>LocusGS</span>
+              </span>
+              <span class="paper-tagline">Spatially Grounded Tokens for Feed-Forward 3D Gaussian Splatting</span>
+            </h1>
+            <div class="paper-meta">
+              <strong>Project Page</strong> · Interactive viewer for anchor layout, Gaussian grouping, attention structure, and method comparison.
+            </div>
+          </div>
+        </div>
         <div class="hero-tools">
           <div class="theme-inline">
             <span class="theme-inline-label">Theme</span>
@@ -429,8 +647,26 @@
         </div>
       </div>
 
-      <div class="stage">
-        <div class="stage-grid">
+      <section class="abstract-shell" id="abstract">
+        <h2 class="abstract-title">Abstract</h2>
+        <div class="abstract-rule"></div>
+        <p class="abstract-text">
+          Feed-forward 3D Gaussian Splatting benefits from compact tokenized representations, but existing token designs remain weakly grounded in 3D space and therefore struggle to organize local structure consistently. LocusGS introduces spatially grounded tokens that attach each token to an explicit 3D locus and decode Gaussian groups around that locus through geometry-aware interactions. This design encourages more stable local aggregation, clearer token-to-structure correspondence, and more interpretable attention patterns while preserving the efficiency of feed-forward reconstruction. The interactive viewer below highlights these properties by exposing anchor layout, decoded Gaussian groups, self-attention connectivity, and side-by-side comparisons against TokenGS across exported scenes.
+        </p>
+      </section>
+
+      <section class="viewer-shell" id="viewer">
+        <div class="viewer-head">
+          <div class="viewer-head-copy">
+            <div class="viewer-kicker">Interactive Viewer</div>
+            <h2 class="viewer-shell-title">Inspect grounded tokens, Gaussian groups, and attention in 3D.</h2>
+            <p class="viewer-shell-subtitle">
+              Explore exported scenes with interactive controls for query selection, visualization mode, and local structure.
+            </p>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-grid">
           <aside class="sidebar">
             <div class="controls">
               <div class="control-group">
@@ -524,7 +760,8 @@
             </div>
           </section>
         </div>
-      </div>
+        </div>
+      </section>
     </section>
 
     <section class="compare-shell">
@@ -532,9 +769,13 @@
         <div>
           <h2 class="compare-title">TokenGS vs AnchorGS</h2>
           <p class="compare-subtitle">
-            Compare token-level Gaussian organization directly in 3D. <strong>By default</strong>, both panels show
-            <strong>only the full Gaussian cloud</strong>. Enter a <strong>query index</strong> to
-            <strong>highlight the corresponding Gaussian group</strong> on top of the background scene.
+            <span class="compare-subtitle-line">
+              Compare token-level Gaussian organization directly in 3D. <strong>By default</strong>, both panels show
+              <strong>only the full Gaussian cloud</strong>.
+            </span>
+            <span class="compare-subtitle-line">
+              Enter a <strong>query index</strong> to highlight the <strong>corresponding Gaussian group</strong>.
+            </span>
           </p>
         </div>
         <div class="compare-controls">
@@ -569,7 +810,7 @@
       <div class="video-head">
         <h2 class="video-title">Rendering & Depth Comparison</h2>
         <p class="video-subtitle">
-          Switch scenes below and compare the two methods across RGB rendering and depth output in a fixed 2 by 2 matrix.
+          Switch scenes below and compare the two methods across RGB rendering and depth in a fixed 2 by 2 matrix.
         </p>
       </div>
 
@@ -611,6 +852,67 @@
         </article>
       </div>
 
+    </section>
+
+    <section class="training-shell">
+      <div class="training-head">
+        <h2 class="training-title">Training Convergence</h2>
+        <p class="training-subtitle">
+          We further visualize the optimization dynamics on both datasets. Each block groups the two core training-time metrics and shows how LocusGS and TokenGS evolve over epochs.
+        </p>
+      </div>
+
+      <div class="training-blocks">
+        <section class="training-block">
+          <div class="training-block-head">
+            <div>
+              <h3 class="training-block-title">DL3DV</h3>
+
+            </div>
+          </div>
+          <div class="training-grid">
+            <article class="training-card">
+              <h4 class="training-card-title">Train Loss</h4>
+              <div class="training-frame">
+                <video id="trainingDl3dvLoss" autoplay muted loop playsinline preload="metadata"></video>
+                <div class="training-placeholder" id="trainingDl3dvLossPlaceholder">DL3DV train-loss video unavailable</div>
+              </div>
+            </article>
+            <article class="training-card">
+              <h4 class="training-card-title">Validation PSNR</h4>
+              <div class="training-frame">
+                <video id="trainingDl3dvPsnr" autoplay muted loop playsinline preload="metadata"></video>
+                <div class="training-placeholder" id="trainingDl3dvPsnrPlaceholder">DL3DV validation-PSNR video unavailable</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="training-block">
+          <div class="training-block-head">
+            <div>
+              <h3 class="training-block-title">RE10K</h3>
+
+            </div>
+          </div>
+          <div class="training-grid">
+            <article class="training-card">
+              <h4 class="training-card-title">Train Loss</h4>
+              <div class="training-frame">
+                <video id="trainingRe10kLoss" autoplay muted loop playsinline preload="metadata"></video>
+                <div class="training-placeholder" id="trainingRe10kLossPlaceholder">RE10K train-loss video unavailable</div>
+              </div>
+            </article>
+            <article class="training-card">
+              <h4 class="training-card-title">Validation PSNR</h4>
+              <div class="training-frame">
+                <video id="trainingRe10kPsnr" autoplay muted loop playsinline preload="metadata"></video>
+                <div class="training-placeholder" id="trainingRe10kPsnrPlaceholder">RE10K validation-PSNR video unavailable</div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 
@@ -713,9 +1015,17 @@
       videoAnchorRenderPlaceholder: document.getElementById('videoAnchorRenderPlaceholder'),
       videoTokenDepthPlaceholder: document.getElementById('videoTokenDepthPlaceholder'),
       videoAnchorDepthPlaceholder: document.getElementById('videoAnchorDepthPlaceholder'),
+      trainingDl3dvLoss: document.getElementById('trainingDl3dvLoss'),
+      trainingDl3dvPsnr: document.getElementById('trainingDl3dvPsnr'),
+      trainingRe10kLoss: document.getElementById('trainingRe10kLoss'),
+      trainingRe10kPsnr: document.getElementById('trainingRe10kPsnr'),
+      trainingDl3dvLossPlaceholder: document.getElementById('trainingDl3dvLossPlaceholder'),
+      trainingDl3dvPsnrPlaceholder: document.getElementById('trainingDl3dvPsnrPlaceholder'),
+      trainingRe10kLossPlaceholder: document.getElementById('trainingRe10kLossPlaceholder'),
+      trainingRe10kPsnrPlaceholder: document.getElementById('trainingRe10kPsnrPlaceholder'),
     };
 
-    const videoCompareBasePath = './videos';
+    const videoCompareBasePath = './assets/videos/supplementary_videos';
     const defaultMainSceneId = 'scene_00001';
     const videoCompareScenes = [
       'scene_007',
@@ -736,6 +1046,12 @@
       tokenDepth: `${videoCompareBasePath}/${sceneId}/tokengs_offical_v4-depth.mp4`,
       anchorDepth: `${videoCompareBasePath}/${sceneId}/anchorgs_raidus_finetune_80epochs-depth.mp4`,
     }));
+    const trainingVideoSources = {
+      dl3dvLoss: './assets/training/dl3dv_loss_train.mp4',
+      dl3dvPsnr: './assets/training/dl3dv_psnr_eval.mp4',
+      re10kLoss: './assets/training/re10k_loss_train.mp4',
+      re10kPsnr: './assets/training/re10k_psnr_eval.mp4',
+    };
 
     function clampQuery(q) {
       const n = state.sceneData?.num_anchors ?? 1;
@@ -804,6 +1120,13 @@
       renderVideoCompare();
     }
 
+    function initTrainingVideos() {
+      setVideoSource(el.trainingDl3dvLoss, el.trainingDl3dvLossPlaceholder, trainingVideoSources.dl3dvLoss);
+      setVideoSource(el.trainingDl3dvPsnr, el.trainingDl3dvPsnrPlaceholder, trainingVideoSources.dl3dvPsnr);
+      setVideoSource(el.trainingRe10kLoss, el.trainingRe10kLossPlaceholder, trainingVideoSources.re10kLoss);
+      setVideoSource(el.trainingRe10kPsnr, el.trainingRe10kPsnrPlaceholder, trainingVideoSources.re10kPsnr);
+    }
+
     function setMode(mode) {
       state.mode = mode;
       const m = modes[mode];
@@ -833,13 +1156,13 @@
     }
 
     function getSceneBasePath() {
-      return './anchorgs_radius/';
+      return './assets/viewer/anchorgs_radius/';
     }
 
     function getCompareBasePaths() {
       return {
-        token: './tokenGS/',
-        anchor: './anchorgs_radius/',
+        token: './assets/viewer/tokenGS/',
+        anchor: './assets/viewer/anchorgs_radius/',
       };
     }
 
@@ -970,7 +1293,7 @@
         marker: {
           size: 2,
           color: scene.all_gs_context_rgb.map(rgb => `rgb(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)})`),
-          opacity: 0.18,
+          opacity: 0.42,
         },
         hoverinfo: 'skip',
         showlegend: false,
@@ -1099,7 +1422,7 @@
         marker: {
           size: 2,
           color: scene.all_gs_context_rgb.map(rgb => `rgb(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)})`),
-          opacity: 0.32,
+          opacity: 0.42,
         },
         hoverinfo: 'skip',
         showlegend: false,
@@ -1154,8 +1477,8 @@
           y: [q[1], p[1]],
           z: [q[2], p[2]],
           line: {
-            color: `rgba(225,87,89,${(0.18 + 0.55 * wn[idx]).toFixed(3)})`,
-            width: 1 + 5 * wn[idx],
+            color: `rgba(225,87,89,${(0.42 + 0.48 * wn[idx]).toFixed(3)})`,
+            width: 2.2 + 4.8 * wn[idx],
           },
           hoverinfo: 'skip',
           showlegend: false,
@@ -1251,7 +1574,7 @@
         marker: {
           size: 2,
           color: scene.all_gs_rgb.map(rgb => `rgb(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)})`),
-          opacity: 0.12,
+          opacity: 0.42,
         },
         hoverinfo: 'skip',
         showlegend: false,
@@ -1367,6 +1690,7 @@
       await loadManifest();
       attachEvents();
       initVideoCompare();
+      initTrainingVideos();
       setTheme(state.theme);
       setMode('gaussians');
       await loadScene(parseInt(el.sceneSelect.value || '0', 10));
