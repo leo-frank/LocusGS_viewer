@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LocusGS</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='30' cy='28' r='6.5' fill='%236CAB11'/%3E%3Ccircle cx='30' cy='28' r='16' fill='none' stroke='%236CAB11' stroke-opacity='0.20' stroke-width='2.2'/%3E%3Cpath d='M34 31.5C36.8 33.9 40.2 36.1 44 38.1C46.8 39.6 49.7 40.9 52.5 42' fill='none' stroke='%236CAB11' stroke-opacity='0.32' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='39.2' cy='34.8' r='3.1' fill='%23C8792A'/%3E%3Ccircle cx='45.8' cy='38.6' r='2.7' fill='%23D9923B'/%3E%3Ccircle cx='52' cy='42' r='2.9' fill='%23E6B15C'/%3E%3C/svg%3E" />
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
       --bg: #f5f0e8;
@@ -157,6 +156,16 @@
     }
     .viewer-shell-subtitle {
       margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7;
+    }
+    .boot-status {
+      margin: 0 24px 18px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(200, 91, 74, 0.25);
+      background: rgba(200, 91, 74, 0.08);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
     }
     .sidebar {
       padding: 24px 20px; border-right: 1px solid var(--line); background: rgba(255, 252, 247, 0.78);
@@ -529,6 +538,10 @@
     body[data-theme="dark"] .compare-plot {
       background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
     }
+    body[data-theme="dark"] .boot-status {
+      border-color: rgba(225, 87, 89, 0.32);
+      background: rgba(225, 87, 89, 0.12);
+    }
     body[data-theme="dark"] .scene-tab {
       border-color: rgba(255,255,255,0.12);
       background: rgba(255,255,255,0.03);
@@ -675,6 +688,7 @@
             </p>
           </div>
         </div>
+        <div class="boot-status" id="bootStatus" hidden></div>
         <div class="stage">
           <div class="stage-grid">
           <aside class="sidebar">
@@ -764,7 +778,7 @@
                 <h3>Interaction hint</h3>
                 <p id="legendRight">
                   Use mode switches to change the emphasis. "Anchor → GS" is the default because
-                  it best communicates AnchorGS design.
+                  it best communicates LocusGS design.
                 </p>
               </div>
             </div>
@@ -777,7 +791,7 @@
     <section class="compare-shell">
       <div class="compare-head">
         <div>
-          <h2 class="compare-title">TokenGS vs AnchorGS</h2>
+          <h2 class="compare-title">TokenGS vs LocusGS</h2>
           <p class="compare-subtitle">
             <span class="compare-subtitle-line">
               Compare token-level Gaussian organization directly in 3D. <strong>By default</strong>, both panels show
@@ -805,9 +819,9 @@
 
         <article class="compare-card">
           <div class="compare-kicker">Right</div>
-          <h3>AnchorGS</h3>
-          <p>All AnchorGS Gaussians stay visible as the global organization baseline. Query-specific GS are highlighted in orange.</p>
-          <div class="compare-plot" id="comparePlotAnchorGS"></div>
+          <h3>LocusGS</h3>
+          <p>All LocusGS Gaussians stay visible as the global organization baseline. Query-specific GS are highlighted in orange.</p>
+          <div class="compare-plot" id="comparePlotLocusGS"></div>
         </article>
       </div>
 
@@ -829,7 +843,7 @@
       <div class="video-matrix">
         <div></div>
         <div class="video-col-head">TokenGS</div>
-        <div class="video-col-head">AnchorGS</div>
+        <div class="video-col-head">LocusGS</div>
 
         <div class="video-row-head">Render</div>
         <article class="video-card">
@@ -927,6 +941,12 @@
   </main>
 
   <script>
+    const isFileProtocol = window.location.protocol === 'file:';
+    const plotlyLocalPath = './assets/plotly-2.35.2.min.js';
+    const plotlyCdnPath = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
+    const offlineViewerBasePath = './assets/viewer_js/';
+    const scriptLoadCache = new Map();
+
     const modes = {
       anchors: {
         pill: 'All Anchors',
@@ -947,7 +967,7 @@
         title: 'Anchor-centered Gaussian group',
         meta: 'A selected anchor and the Gaussian group decoded from it.',
         left: 'The query anchor is shown in red, and its child Gaussians are shown in orange over the scene context.',
-        right: 'This mode best exposes AnchorGS: each token decodes a local Gaussian group around its 3D anchor.',
+        right: 'This mode best exposes LocusGS: each token decodes a local Gaussian group around its 3D anchor.',
       },
       selfattn: {
         pill: 'Self-Attn Top-K',
@@ -1014,7 +1034,7 @@
       statGaussians: document.getElementById('statGaussians'),
       compareQueryInput: document.getElementById('compareQueryInput'),
       comparePlotTokenGS: document.getElementById('comparePlotTokenGS'),
-      comparePlotAnchorGS: document.getElementById('comparePlotAnchorGS'),
+      comparePlotLocusGS: document.getElementById('comparePlotLocusGS'),
       themeGroup: document.getElementById('themeGroup'),
       videoSceneTabs: document.getElementById('videoSceneTabs'),
       videoTokenRender: document.getElementById('videoTokenRender'),
@@ -1033,6 +1053,7 @@
       trainingDl3dvPsnrPlaceholder: document.getElementById('trainingDl3dvPsnrPlaceholder'),
       trainingRe10kLossPlaceholder: document.getElementById('trainingRe10kLossPlaceholder'),
       trainingRe10kPsnrPlaceholder: document.getElementById('trainingRe10kPsnrPlaceholder'),
+      bootStatus: document.getElementById('bootStatus'),
     };
 
     const videoCompareBasePath = './assets/videos/supplementary_videos';
@@ -1062,6 +1083,90 @@
       re10kLoss: './assets/training/re10k_loss_train.mp4',
       re10kPsnr: './assets/training/re10k_psnr_eval.mp4',
     };
+
+    function showBootStatus(message) {
+      el.bootStatus.textContent = message;
+      el.bootStatus.hidden = false;
+    }
+
+    function clearBootStatus() {
+      el.bootStatus.hidden = true;
+      el.bootStatus.textContent = '';
+    }
+
+    function loadScriptOnce(src) {
+      const resolved = new URL(src, window.location.href).href;
+      if (scriptLoadCache.has(resolved)) return scriptLoadCache.get(resolved);
+
+      const promise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = false;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error(`failed to load script: ${src}`));
+        document.head.appendChild(script);
+      });
+
+      scriptLoadCache.set(resolved, promise);
+      return promise;
+    }
+
+    async function ensurePlotlyLoaded() {
+      if (window.Plotly) return;
+
+      try {
+        await loadScriptOnce(plotlyLocalPath);
+      } catch (localErr) {
+        try {
+          await loadScriptOnce(plotlyCdnPath);
+        } catch (cdnErr) {
+          throw new Error('Plotly could not be loaded from either the local bundle or the CDN.');
+        }
+      }
+
+      if (!window.Plotly) {
+        throw new Error('Plotly loaded unsuccessfully.');
+      }
+    }
+
+    function normalizeBasePath(path) {
+      return path.endsWith('/') ? path : `${path}/`;
+    }
+
+    function modelNameFromBasePath(basePath) {
+      const normalized = normalizeBasePath(basePath).replace(/\/$/, '');
+      return normalized.slice(normalized.lastIndexOf('/') + 1);
+    }
+
+    async function fetchJson(path, label) {
+      const res = await fetch(path);
+      if (!res.ok) throw new Error(`failed to load ${label}`);
+      return res.json();
+    }
+
+    async function loadJsonResource(basePath, relPath) {
+      const normalizedBase = normalizeBasePath(basePath);
+      if (!isFileProtocol) {
+        return fetchJson(`${normalizedBase}${relPath}`, relPath);
+      }
+
+      const modelName = modelNameFromBasePath(normalizedBase);
+      const store = window.__LOCUSGS_OFFLINE__ || { manifests: {}, scenes: {} };
+      const isManifest = relPath === 'manifest.json';
+      const cacheKey = isManifest ? modelName : `${modelName}/${relPath}`;
+      const bucket = isManifest ? store.manifests : store.scenes;
+      if (bucket[cacheKey]) return bucket[cacheKey];
+
+      const scriptPath = `${offlineViewerBasePath}${modelName}/${relPath.replace(/\.json$/, '.js')}`;
+      await loadScriptOnce(scriptPath);
+
+      const updatedStore = window.__LOCUSGS_OFFLINE__ || { manifests: {}, scenes: {} };
+      const updatedBucket = isManifest ? updatedStore.manifests : updatedStore.scenes;
+      if (!updatedBucket[cacheKey]) {
+        throw new Error(`missing offline data payload for ${cacheKey}`);
+      }
+      return updatedBucket[cacheKey];
+    }
 
     function clampQuery(q) {
       const n = state.sceneData?.num_anchors ?? 1;
@@ -1166,20 +1271,18 @@
     }
 
     function getSceneBasePath() {
-      return './assets/viewer/anchorgs_radius/';
+      return './assets/viewer/LocusGS_radius/';
     }
 
     function getCompareBasePaths() {
       return {
         token: './assets/viewer/tokenGS/',
-        anchor: './assets/viewer/anchorgs_radius/',
+        anchor: './assets/viewer/LocusGS_radius/',
       };
     }
 
     async function loadManifest() {
-      const res = await fetch(`${getSceneBasePath()}manifest.json`);
-      if (!res.ok) throw new Error('failed to load manifest.json');
-      state.manifest = await res.json();
+      state.manifest = await loadJsonResource(getSceneBasePath(), 'manifest.json');
       el.sceneSelect.innerHTML = '';
       let defaultIndex = 0;
       state.manifest.scenes.forEach((scene, idx) => {
@@ -1194,9 +1297,7 @@
 
     async function loadScene(index) {
       state.sceneMeta = state.manifest.scenes[index];
-      const res = await fetch(`${getSceneBasePath()}${state.sceneMeta.path}`);
-      if (!res.ok) throw new Error(`failed to load ${state.sceneMeta.path}`);
-      state.sceneData = await res.json();
+      state.sceneData = await loadJsonResource(getSceneBasePath(), state.sceneMeta.path);
       state.queryIdx = clampQuery(parseInt(el.anchorInput.value || '0', 10));
       el.anchorInput.value = state.queryIdx;
       el.scenePreview.src = `${getSceneBasePath()}${state.sceneMeta.scene_id}/${state.sceneData.preview_image}`;
@@ -1214,27 +1315,23 @@
 
     async function loadCompareData(index) {
       const base = getCompareBasePaths();
-      const [tokenManifestRes, anchorManifestRes] = await Promise.all([
-        fetch(`${base.token}manifest.json`),
-        fetch(`${base.anchor}manifest.json`),
+      const [tokenManifest, anchorManifest] = await Promise.all([
+        loadJsonResource(base.token, 'manifest.json'),
+        loadJsonResource(base.anchor, 'manifest.json'),
       ]);
-      if (!tokenManifestRes.ok) throw new Error('failed to load TokenGS manifest');
-      if (!anchorManifestRes.ok) throw new Error('failed to load AnchorGS comparison manifest');
-      state.compare.tokenManifest = await tokenManifestRes.json();
-      state.compare.anchorManifest = await anchorManifestRes.json();
+      state.compare.tokenManifest = tokenManifest;
+      state.compare.anchorManifest = anchorManifest;
 
       const tokenMeta = state.compare.tokenManifest.scenes[index];
       const anchorMeta = state.compare.anchorManifest.scenes[index];
       if (!tokenMeta || !anchorMeta) throw new Error(`comparison scene index ${index} missing`);
 
-      const [tokenSceneRes, anchorSceneRes] = await Promise.all([
-        fetch(`${base.token}${tokenMeta.path}`),
-        fetch(`${base.anchor}${anchorMeta.path}`),
+      const [tokenScene, anchorScene] = await Promise.all([
+        loadJsonResource(base.token, tokenMeta.path),
+        loadJsonResource(base.anchor, anchorMeta.path),
       ]);
-      if (!tokenSceneRes.ok) throw new Error(`failed to load ${tokenMeta.path}`);
-      if (!anchorSceneRes.ok) throw new Error(`failed to load ${anchorMeta.path}`);
-      state.compare.tokenScene = await tokenSceneRes.json();
-      state.compare.anchorScene = await anchorSceneRes.json();
+      state.compare.tokenScene = tokenScene;
+      state.compare.anchorScene = anchorScene;
 
       const maxQ = Math.min(
         state.compare.tokenScene.num_tokens ?? state.compare.tokenScene.num_anchors ?? 0,
@@ -1620,7 +1717,7 @@
         { displayModeBar: false, responsive: true },
       );
       Plotly.react(
-        el.comparePlotAnchorGS,
+        el.comparePlotLocusGS,
         buildCompareData(state.compare.anchorScene, q),
         comparePlotLayout(),
         { displayModeBar: false, responsive: true },
@@ -1689,6 +1786,7 @@
     }
 
     async function boot() {
+      clearBootStatus();
       try {
         const savedTheme = window.localStorage.getItem('interactive-anchor-viewer-theme');
         if (savedTheme === 'light' || savedTheme === 'dark') {
@@ -1697,6 +1795,7 @@
       } catch (err) {
         // Ignore storage failures and continue with the default light theme.
       }
+      await ensurePlotlyLoaded();
       await loadManifest();
       attachEvents();
       initVideoCompare();
@@ -1708,6 +1807,7 @@
 
     boot().catch((err) => {
       console.error(err);
+      showBootStatus(err.message || 'The page failed to initialize.');
     });
   </script>
 </body>
