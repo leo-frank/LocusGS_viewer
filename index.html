@@ -1,1840 +1,921 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LocusGS</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='30' cy='28' r='6.5' fill='%236CAB11'/%3E%3Ccircle cx='30' cy='28' r='16' fill='none' stroke='%236CAB11' stroke-opacity='0.20' stroke-width='2.2'/%3E%3Cpath d='M34 31.5C36.8 33.9 40.2 36.1 44 38.1C46.8 39.6 49.7 40.9 52.5 42' fill='none' stroke='%236CAB11' stroke-opacity='0.32' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='39.2' cy='34.8' r='3.1' fill='%23C8792A'/%3E%3Ccircle cx='45.8' cy='38.6' r='2.7' fill='%23D9923B'/%3E%3Ccircle cx='52' cy='42' r='2.9' fill='%23E6B15C'/%3E%3C/svg%3E" />
-  <style>
-    :root {
-      --bg: #f5f0e8;
-      --panel: rgba(255, 255, 255, 0.78);
-      --panel-strong: rgba(255, 255, 255, 0.92);
-      --line: rgba(70, 56, 40, 0.12);
-      --text: #201914;
-      --muted: rgba(32, 25, 20, 0.7);
-      --soft: rgba(32, 25, 20, 0.46);
-      --accent: #c8792a;
-      --accent-2: #5f86a6;
-      --accent-3: #c85b4a;
-      --radius: 22px;
-      --shadow: 0 20px 56px rgba(97, 73, 46, 0.12);
-      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
-    }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-      margin: 0;
-      font-family: var(--font);
-      color: var(--text);
-      background:
-        radial-gradient(circle at 16% 8%, rgba(95, 134, 166, 0.16), transparent 28%),
-        radial-gradient(circle at 88% 12%, rgba(200, 121, 42, 0.12), transparent 22%),
-        radial-gradient(circle at 60% 72%, rgba(200, 91, 74, 0.08), transparent 18%),
-        linear-gradient(180deg, #f8f4ee 0%, #f1e9de 100%);
-      overflow-x: hidden;
-    }
-    .shell { max-width: 1280px; margin: 0 auto; padding: 28px 28px 36px; }
-    .hero { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: stretch; position: relative; }
-    .paper-head {
-      display: grid; grid-template-columns: 1fr; gap: 16px;
-      align-items: start; padding: 30px 2px 24px;
-    }
-    .paper-brand { min-width: 0; }
-    .paper-lockup { min-width: 0; max-width: 1380px; }
-    .paper-title {
-      margin: 0; font-size: clamp(34px, 4.2vw, 64px); line-height: 1.02; letter-spacing: -0.045em;
-      color: var(--text);
-    }
-    .paper-title .paper-name {
-      display: inline-flex; align-items: center; gap: 18px;
-      font-weight: 800; margin-bottom: 10px;
-      color: #6cab11;
-    }
-    .paper-title .paper-tagline {
-      display: block;
-      font-weight: 700;
-      font-size: clamp(27px, 2.6vw, 32px);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      white-space: nowrap;
-    }
-    .paper-authors {
-      margin-top: 18px;
-      color: var(--text);
-      font-size: 20px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-    .paper-affiliation {
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.5;
-    }
-    .paper-affiliation .placeholder {
-      display: inline-block;
-      min-width: 11ch;
-    }
-    .paper-meta {
-      margin-top: 22px; color: var(--muted); font-size: 17px; line-height: 1.6;
-    }
-    .paper-meta strong { color: #b85e13; font-weight: 700; }
-    .paper-actions {
-      margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px;
-    }
-    .paper-action {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 12px 20px; border-radius: 999px; text-decoration: none;
-      background: #7cc100; color: white; font-weight: 700; font-size: 15px;
-      box-shadow: 0 12px 24px rgba(124, 193, 0, 0.22);
-      transition: transform .18s ease, filter .18s ease;
-    }
-    .paper-action:hover { transform: translateY(-1px); filter: brightness(1.05); }
-    .paper-action svg { width: 16px; height: 16px; flex: 0 0 auto; }
-    .paper-action.secondary {
-      background: rgba(255,255,255,0.7);
-      color: var(--text);
-      border: 1px solid var(--line);
-      box-shadow: none;
-    }
-    .brand-mark {
-      width: 84px; height: 84px; flex: 0 0 auto; border-radius: 24px;
-      border: 1px solid var(--line);
-      background:
-        radial-gradient(circle at 30% 28%, rgba(95, 134, 166, 0.18), transparent 34%),
-        radial-gradient(circle at 72% 74%, rgba(200, 121, 42, 0.14), transparent 38%),
-        linear-gradient(180deg, rgba(255,255,255,0.86), rgba(248,243,236,0.94));
-      box-shadow: var(--shadow);
-      display: grid; place-items: center;
-    }
-    .brand-mark svg { width: 50px; height: 50px; display: block; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px;
-      border: 1px solid var(--line); border-radius: 999px; color: var(--muted);
-      letter-spacing: 0.14em; text-transform: uppercase; font-size: 11px; background: rgba(255, 255, 255, 0.48);
-    }
-    .eyebrow::before {
-      content: ""; width: 7px; height: 7px; border-radius: 999px;
-      background: linear-gradient(135deg, var(--accent), #efc07f); box-shadow: 0 0 0 4px rgba(200, 121, 42, 0.12);
-    }
-    h1 { margin: 14px 0 8px; font-size: clamp(24px, 3.2vw, 40px); line-height: 1.02; letter-spacing: -0.04em; }
-    .subtitle { max-width: 72ch; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
-    .hero-note { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
-    .hero-tools {
-      position: absolute; top: 0; right: 0; z-index: 5;
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: flex-end;
-    }
-    .theme-inline {
-      display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px; min-height: 36px;
-      border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
-    }
-    .theme-inline-label {
-      font-size: 12px; font-weight: 700; color: var(--text); line-height: 1;
-    }
-    .theme-inline .segmented { gap: 6px; }
-    .theme-inline .seg-btn { padding: 4px 10px; border-radius: 999px; font-size: 12px; line-height: 1; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px;
-      border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.52);
-      color: var(--text); font-size: 13px; white-space: nowrap; min-height: 40px;
-    }
-    .chip strong { font-weight: 700; color: #16110d; }
-    .stage {
-      min-height: 180px; border: 1px solid var(--line); border-radius: 28px;
-      background:
-        radial-gradient(circle at 24% 32%, rgba(200, 121, 42, 0.14), transparent 12%),
-        radial-gradient(circle at 70% 24%, rgba(95, 134, 166, 0.14), transparent 18%),
-        radial-gradient(circle at 58% 65%, rgba(200, 91, 74, 0.09), transparent 14%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(250, 246, 240, 0.92));
-      box-shadow: var(--shadow); position: relative; overflow: hidden;
-    }
-    .stage::before {
-      content: ""; position: absolute; inset: 0;
-      background:
-        linear-gradient(90deg, transparent 0 24%, rgba(93, 72, 52, 0.025) 24% 24.5%, transparent 24.5% 100%),
-        linear-gradient(transparent 0 28%, rgba(93, 72, 52, 0.025) 28% 28.5%, transparent 28.5% 100%);
-      pointer-events: none; opacity: 0.6;
-    }
-    .stage-grid { display: grid; grid-template-columns: 300px 1fr; min-height: 100%; }
-    .viewer-shell {
-      border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
-      background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(245,238,228,0.95));
-      overflow: hidden;
-    }
-    .viewer-head {
-      padding: 24px 24px 14px; border-bottom: 1px solid rgba(255,255,255,0.06);
-      display: flex; justify-content: space-between; gap: 20px; align-items: end;
-    }
-    .viewer-head-copy { max-width: 100ch; }
-    .viewer-kicker {
-      margin: 0 0 8px; color: var(--soft); font-size: 11px; text-transform: uppercase; letter-spacing: .16em;
-    }
-    .viewer-shell-title {
-      margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em;
-    }
-    .viewer-shell-subtitle {
-      margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7;
-    }
-    .boot-status {
-      margin: 0 24px 18px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      border: 1px solid rgba(200, 91, 74, 0.25);
-      background: rgba(200, 91, 74, 0.08);
-      color: var(--text);
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .sidebar {
-      padding: 24px 20px; border-right: 1px solid var(--line); background: rgba(255, 252, 247, 0.78);
-      backdrop-filter: blur(10px);
-    }
-    .viewer { padding: 22px; display: grid; gap: 16px; align-content: start; position: relative; }
-    .viewer-card {
-      min-height: 520px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.08);
-      background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(248,243,236,0.96));
-      position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.74);
-    }
-    .viewer-card::after {
-      content: ""; position: absolute; inset: 0;
-      background-image:
-        linear-gradient(rgba(84,62,42,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(84,62,42,0.03) 1px, transparent 1px);
-      background-size: 52px 52px; opacity: 0.32; pointer-events: none;
-    }
-    #plotlyViewer { width: 100%; height: 100%; position: absolute; inset: 0; z-index: 1; }
-    .viewer-topline { display: flex; justify-content: space-between; gap: 14px; align-items: center; margin-bottom: 12px; }
-    .viewer-title { font-size: 30px; line-height: 1.05; letter-spacing: -0.04em; margin: 0; }
-    .viewer-meta { color: var(--muted); font-size: 13px; line-height: 1.5; }
-    .legend-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .legend { border: 1px solid var(--line); border-radius: 20px; background: rgba(255, 255, 255, 0.58); padding: 14px 16px; min-height: 112px; }
-    .legend h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: -0.02em; }
-    .legend p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-    .controls { display: grid; gap: 14px; }
-    .control-group { padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-    .control-group:last-child { border-bottom: 0; padding-bottom: 0; }
-    .control-label { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--soft); margin-bottom: 10px; }
-    .segmented { display: flex; flex-wrap: wrap; gap: 8px; }
-    .seg-btn {
-      appearance: none; border: 1px solid rgba(74,58,42,0.12); background: rgba(255,255,255,0.54);
-      color: var(--text); padding: 10px 12px; border-radius: 14px; font: inherit; font-size: 13px; cursor: pointer;
-      transition: transform .18s ease, background .18s ease, border-color .18s ease;
-    }
-    .seg-btn:hover { transform: translateY(-1px); border-color: rgba(74,58,42,0.22); background: rgba(255,255,255,0.78); }
-    .seg-btn.active {
-      background: linear-gradient(135deg, rgba(200,121,42,0.16), rgba(95,134,166,0.12));
-      border-color: rgba(200,121,42,0.38); box-shadow: 0 0 0 1px rgba(200,121,42,0.10) inset;
-    }
-    .field { display: grid; gap: 8px; }
-    .field input[type="text"], .field input[type="range"], .field select {
-      width: 100%; border: 1px solid rgba(74,58,42,0.14); background: rgba(255,255,255,0.62);
-      color: var(--text); border-radius: 14px; padding: 11px 12px; font: inherit; outline: none;
-    }
-    .field input[type="range"] { padding: 0; }
-    .field input[type="text"]::placeholder { color: rgba(32,25,20,0.32); }
-    .field select {
-      appearance: none;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.84), rgba(247,240,231,0.92)),
-        rgba(255,255,255,0.64);
-      color: #201914;
-      font-size: 17px;
-      padding: 14px 44px 14px 16px;
-    }
-    .field select option {
-      background: #faf5ee;
-      color: #201914;
-    }
-    .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .toggle {
-      display: flex; align-items: center; gap: 12px; color: var(--text);
-      font-size: 16px; line-height: 1.35; padding: 4px 0;
-    }
-    .toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
-    .control-group.hidden { display: none; }
-    .toggle.hidden { display: none; }
-    .mono { font-family: var(--mono); letter-spacing: 0.01em; font-size: 13px; color: var(--text); }
-    .mode-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
-      border: 1px solid rgba(74,58,42,0.12); background: rgba(255,255,255,0.62); color: var(--text); font-size: 12px;
-    }
-    .mode-pill::before {
-      content: ""; width: 8px; height: 8px; border-radius: 999px; background: var(--accent-2); box-shadow: 0 0 0 5px rgba(95,134,166,.14);
-    }
-    .preview-box {
-      min-height: 120px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.58); overflow: hidden; display: grid; place-items: center;
-    }
-    .preview-box img { width: 100%; display: block; }
-    .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-    .stat {
-      padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.56);
-    }
-    .stat .k { font-size: 11px; color: var(--soft); text-transform: uppercase; letter-spacing: .12em; }
-    .stat .v { font-size: 16px; margin-top: 4px; color: var(--text); }
-    .compare-shell {
-      margin-top: 22px; border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
-      background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(245,238,228,0.94));
-      overflow: hidden;
-    }
-    .compare-head {
-      padding: 24px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
-      display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: end;
-    }
-    .compare-title { margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; }
-    .compare-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 96ch; }
-    .compare-subtitle-line { display: block; }
-    .compare-controls { display: grid; gap: 12px; }
-    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 20px 24px 24px; }
-    .compare-card {
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 24px;
-      background: rgba(255,255,255,0.58); padding: 16px; overflow: hidden;
-    }
-    .compare-kicker { color: var(--soft); font-size: 11px; text-transform: uppercase; letter-spacing: .16em; margin-bottom: 8px; }
-    .compare-card h3 { margin: 0; font-size: 24px; letter-spacing: -0.03em; }
-    .compare-card p { margin: 8px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.65; }
-    .compare-plot {
-      height: 460px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
-      background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(247,240,231,0.94));
-      overflow: hidden;
-    }
-    .compare-note {
-      margin: 0 24px 24px; padding: 16px 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.56); color: var(--muted); font-size: 13px; line-height: 1.7;
-    }
-    .video-shell {
-      margin-top: 22px; border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
-      background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(245,238,228,0.94));
-      overflow: hidden;
-    }
-    .demo-video-wrap {
-      padding: 18px 24px 24px;
-      display: grid;
-      place-items: center;
-    }
-    .demo-video-card {
-      width: min(100%, 980px);
-    }
-    .video-head {
-      padding: 24px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .video-title { margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; }
-    .video-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 96ch; }
-    .scene-tabs {
-      display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 24px 0;
-    }
-    .scene-tab {
-      appearance: none; border: 1px solid rgba(74,58,42,0.12); background: rgba(255,255,255,0.54);
-      color: var(--text); padding: 9px 12px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer;
-      transition: transform .18s ease, background .18s ease, border-color .18s ease;
-    }
-    .scene-tab:hover { transform: translateY(-1px); border-color: rgba(74,58,42,0.22); background: rgba(255,255,255,0.76); }
-    .scene-tab.active {
-      background: linear-gradient(135deg, rgba(95,134,166,0.16), rgba(200,121,42,0.10));
-      border-color: rgba(95,134,166,0.32);
-    }
-    .video-matrix {
-      display: grid; grid-template-columns: 72px repeat(2, minmax(0, 1fr)); gap: 12px 18px; padding: 18px 24px 24px;
-      align-items: start;
-    }
-    .video-col-head {
-      padding: 6px 8px 2px; text-align: center; color: var(--text);
-      font-size: 20px; font-weight: 600; letter-spacing: -0.03em; line-height: 1;
-    }
-    .video-row-head {
-      align-self: stretch;
-      display: flex; align-items: center; justify-content: center;
-      color: var(--text); font-size: 20px; font-weight: 600;
-      letter-spacing: -0.03em; line-height: 1; writing-mode: vertical-rl; text-orientation: mixed;
-    }
-    .video-card {
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 24px;
-      background: rgba(255,255,255,0.58); padding: 16px; overflow: hidden;
-    }
-    .video-frame {
-      aspect-ratio: 16 / 9; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
-      background:
-        radial-gradient(circle at 20% 20%, rgba(95,134,166,0.08), transparent 26%),
-        radial-gradient(circle at 75% 25%, rgba(200,121,42,0.05), transparent 24%),
-        linear-gradient(180deg, rgba(255,255,255,0.68), rgba(246,239,230,0.92));
-      overflow: hidden; position: relative;
-    }
-    .video-frame video {
-      width: 100%; height: 100%; display: block; object-fit: cover; background: transparent;
-    }
-    video.bare-video::-webkit-media-controls {
-      display: none !important;
-    }
-    video.bare-video::-webkit-media-controls-panel {
-      display: none !important;
-    }
-    .video-placeholder {
-      position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
-      padding: 18px; color: var(--muted); font-size: 14px; line-height: 1.7;
-      background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(239,230,219,0.72));
-    }
-    .training-shell {
-      margin-top: 22px; border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow);
-      background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(245,238,228,0.94));
-      overflow: hidden;
-    }
-    .training-head {
-      padding: 24px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .training-title { margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.04em; }
-    .training-subtitle { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 96ch; }
-    .training-blocks {
-      display: grid; gap: 18px; padding: 18px 24px 24px;
-    }
-    .training-block {
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 24px;
-      background: rgba(255,255,255,0.58); padding: 18px 18px 16px;
-    }
-    .training-block-head {
-      display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 14px;
-    }
-    .training-block-title {
-      margin: 0; font-size: 24px; letter-spacing: -0.03em; line-height: 1;
-    }
-    .training-block-note {
-      margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6;
-    }
-    .training-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
-    }
-    .training-card {
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
-      background: rgba(255,255,255,0.52); padding: 14px;
-    }
-    .training-card-title {
-      margin: 0 0 12px; font-size: 18px; letter-spacing: -0.02em; line-height: 1.1;
-    }
-    .training-frame {
-      aspect-ratio: 16 / 9; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08);
-      background:
-        radial-gradient(circle at 22% 18%, rgba(95,134,166,0.08), transparent 26%),
-        radial-gradient(circle at 74% 24%, rgba(200,121,42,0.06), transparent 24%),
-        linear-gradient(180deg, rgba(255,255,255,0.68), rgba(246,239,230,0.92));
-      overflow: hidden; position: relative;
-    }
-    .training-frame video {
-      width: 100%; height: 100%; display: block; object-fit: cover; background: transparent;
-    }
-    .training-placeholder {
-      position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
-      padding: 18px; color: var(--muted); font-size: 14px; line-height: 1.7;
-      background: linear-gradient(180deg, rgba(255,255,255,0.44), rgba(239,230,219,0.72));
-    }
-    body[data-theme="dark"] {
-      --bg: #050505;
-      --panel: rgba(255, 255, 255, 0.045);
-      --panel-strong: rgba(255, 255, 255, 0.075);
-      --line: rgba(255, 255, 255, 0.085);
-      --text: #f4f4ef;
-      --muted: rgba(244, 244, 239, 0.72);
-      --soft: rgba(244, 244, 239, 0.5);
-      --accent: #f28e2b;
-      --accent-2: #4e79a7;
-      --accent-3: #e15759;
-      --shadow: 0 24px 80px rgba(0, 0, 0, 0.52);
-      background:
-        radial-gradient(circle at 20% 10%, rgba(78, 121, 167, 0.14), transparent 28%),
-        radial-gradient(circle at 85% 15%, rgba(242, 142, 43, 0.12), transparent 24%),
-        radial-gradient(circle at 55% 70%, rgba(225, 87, 89, 0.12), transparent 20%),
-        linear-gradient(180deg, #070707 0%, #040404 100%);
-    }
-    body[data-theme="dark"] .eyebrow { background: rgba(255, 255, 255, 0.03); }
-    body[data-theme="dark"] .brand-mark {
-      background:
-        radial-gradient(circle at 30% 28%, rgba(78, 121, 167, 0.24), transparent 34%),
-        radial-gradient(circle at 72% 74%, rgba(242, 142, 43, 0.18), transparent 38%),
-        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
-    }
-    body[data-theme="dark"] .eyebrow::before {
-      background: linear-gradient(135deg, var(--accent), #ffd166);
-      box-shadow: 0 0 14px rgba(242, 142, 43, 0.7);
-    }
-    body[data-theme="dark"] .chip { background: rgba(255, 255, 255, 0.03); }
-    body[data-theme="dark"] .chip strong { color: #fff; }
-    body[data-theme="dark"] .paper-title .paper-name { color: #8fd63c; }
-    body[data-theme="dark"] .paper-meta strong { color: #f0a257; }
-    body[data-theme="dark"] .paper-action.secondary {
-      background: rgba(255,255,255,0.04);
-      color: #f4f4ef;
-      border-color: rgba(255,255,255,0.12);
-    }
-    body[data-theme="dark"] .stage {
-      background:
-        radial-gradient(circle at 24% 32%, rgba(242, 142, 43, 0.24), transparent 12%),
-        radial-gradient(circle at 70% 24%, rgba(78, 121, 167, 0.16), transparent 18%),
-        radial-gradient(circle at 58% 65%, rgba(225, 87, 89, 0.18), transparent 14%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.02));
-    }
-    body[data-theme="dark"] .stage::before {
-      background:
-        linear-gradient(90deg, transparent 0 24%, rgba(255, 255, 255, 0.02) 24% 24.5%, transparent 24.5% 100%),
-        linear-gradient(transparent 0 28%, rgba(255, 255, 255, 0.02) 28% 28.5%, transparent 28.5% 100%);
-    }
-    body[data-theme="dark"] .sidebar { background: rgba(255, 255, 255, 0.025); }
-    body[data-theme="dark"] .viewer-card {
-      border-color: rgba(255, 255, 255, 0.08);
-      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-    body[data-theme="dark"] .viewer-card::after {
-      background-image:
-        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-      opacity: 0.18;
-    }
-    body[data-theme="dark"] .legend { background: rgba(255, 255, 255, 0.03); }
-    body[data-theme="dark"] .seg-btn {
-      border-color: rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.03);
-    }
-    body[data-theme="dark"] .seg-btn:hover {
-      border-color: rgba(255,255,255,0.22);
-      background: rgba(255,255,255,0.06);
-    }
-    body[data-theme="dark"] .seg-btn.active {
-      background: linear-gradient(135deg, rgba(242,142,43,0.18), rgba(225,87,89,0.16));
-      border-color: rgba(242,142,43,0.5);
-      box-shadow: 0 0 0 1px rgba(242,142,43,0.08) inset;
-    }
-    body[data-theme="dark"] .field input[type="text"],
-    body[data-theme="dark"] .field input[type="range"],
-    body[data-theme="dark"] .field select {
-      border-color: rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.04);
-    }
-    body[data-theme="dark"] .field input[type="text"]::placeholder { color: rgba(244,244,239,0.35); }
-    body[data-theme="dark"] .field select {
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03)),
-        rgba(255,255,255,0.04);
-      color: #f7f7f0;
-    }
-    body[data-theme="dark"] .field select option {
-      background: #171717;
-      color: #f4f4ef;
-    }
-    body[data-theme="dark"] .mode-pill {
-      border-color: rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.03);
-    }
-    body[data-theme="dark"] .mode-pill::before { box-shadow: 0 0 16px rgba(78,121,167,.6); }
-    body[data-theme="dark"] .preview-box,
-    body[data-theme="dark"] .stat,
-    body[data-theme="dark"] .compare-card,
-    body[data-theme="dark"] .compare-note,
-    body[data-theme="dark"] .video-card {
-      background: rgba(255,255,255,0.025);
-    }
-    body[data-theme="dark"] .viewer-shell,
-    body[data-theme="dark"] .compare-shell,
-    body[data-theme="dark"] .video-shell {
-      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.018));
-    }
-    body[data-theme="dark"] .compare-plot {
-      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-    }
-    body[data-theme="dark"] .boot-status {
-      border-color: rgba(225, 87, 89, 0.32);
-      background: rgba(225, 87, 89, 0.12);
-    }
-    body[data-theme="dark"] .scene-tab {
-      border-color: rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.03);
-    }
-    body[data-theme="dark"] .scene-tab:hover {
-      border-color: rgba(255,255,255,0.22);
-      background: rgba(255,255,255,0.06);
-    }
-    body[data-theme="dark"] .scene-tab.active {
-      background: linear-gradient(135deg, rgba(78,121,167,0.18), rgba(242,142,43,0.16));
-      border-color: rgba(78,121,167,0.42);
-    }
-    body[data-theme="dark"] .video-frame {
-      background:
-        radial-gradient(circle at 20% 20%, rgba(78,121,167,0.12), transparent 26%),
-        radial-gradient(circle at 75% 25%, rgba(242,142,43,0.10), transparent 24%),
-        linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-    }
-    body[data-theme="dark"] .video-placeholder {
-      background: linear-gradient(180deg, rgba(4,4,4,0.12), rgba(4,4,4,0.28));
-    }
-    body[data-theme="dark"] .training-shell {
-      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.018));
-    }
-    body[data-theme="dark"] .training-block,
-    body[data-theme="dark"] .training-card {
-      background: rgba(255,255,255,0.03);
-      border-color: rgba(255,255,255,0.08);
-    }
-    body[data-theme="dark"] .training-frame {
-      background:
-        radial-gradient(circle at 20% 20%, rgba(78,121,167,0.12), transparent 26%),
-        radial-gradient(circle at 75% 25%, rgba(242,142,43,0.10), transparent 24%),
-        linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-    }
-    body[data-theme="dark"] .training-placeholder {
-      background: linear-gradient(180deg, rgba(4,4,4,0.12), rgba(4,4,4,0.28));
-    }
-    @media (max-width: 1100px) {
-      .paper-head, .stage-grid, .legend-row { grid-template-columns: 1fr; }
-      .paper-title .paper-name { gap: 12px; }
-      .viewer-head { flex-direction: column; align-items: flex-start; }
-      .hero-tools {
-        position: static;
-        justify-content: flex-start;
-      }
-      .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
-      .compare-head, .compare-grid { grid-template-columns: 1fr; }
-      .video-matrix { grid-template-columns: 1fr; gap: 10px; }
-      .video-col-head { text-align: left; padding: 4px 0 0; }
-      .video-row-head {
-        justify-content: flex-start; writing-mode: horizontal-tb; text-orientation: initial;
-        letter-spacing: -0.03em; padding-top: 2px;
-      }
-      .training-grid { grid-template-columns: 1fr; gap: 14px; }
-    }
-    @media (max-width: 720px) {
-      .shell { padding: 18px; }
-      .brand-mark { width: 68px; height: 68px; }
-      .brand-mark svg { width: 40px; height: 40px; }
-      .paper-title { font-size: 40px; }
-      .paper-title .paper-name { margin-bottom: 8px; }
-      .paper-title .paper-tagline { font-size: 25px; white-space: normal; }
-      .paper-authors { font-size: 17px; }
-      .paper-meta { font-size: 15px; }
-      .viewer-shell-title { font-size: 24px; }
-      h1 { font-size: 30px; }
-      .viewer-title { font-size: 24px; }
-      .stats { grid-template-columns: 1fr; }
-      .compare-title { font-size: 24px; }
-      .compare-plot { height: 340px; }
-      .video-title { font-size: 24px; }
-      .training-title { font-size: 24px; }
-      .training-block-title { font-size: 20px; }
-      .training-card-title { font-size: 16px; }
-      .demo-video-wrap { padding: 14px 16px 18px; }
-    }
-  </style>
-</head>
-<body data-theme="dark">
-  <main class="shell">
-    <section class="hero">
-      <div class="paper-head">
-        <div class="paper-brand">
-          <div class="paper-lockup">
+<html lang="en" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c0e0f" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LocusGS · Spatially Grounded Tokens for Feed-Forward 3D Gaussian Splatting</title>
+    <meta
+      name="description"
+      content="Explore the 3D anchors and Gaussian groups learned by LocusGS. Compare reconstructed scenes, depth maps and training curves with TokenGS."
+    />
+    <meta
+      name="citation_title"
+      content="LocusGS: Spatially Grounded Tokens for Feed-Forward 3D Gaussian Splatting"
+    />
+    <meta name="citation_author" content="Li, Wenyu" />
+    <meta name="citation_author" content="Liu, Sidun" />
+    <meta name="citation_author" content="Hu, Tongrui" />
+    <meta name="citation_author" content="Qiao, Peng" />
+    <meta name="citation_author" content="Dou, Yong" />
+    <meta name="citation_conference_title" content="International Conference on Learning Representations" />
+    <meta name="citation_publication_date" content="2027" />
+    <link rel="alternate" type="application/x-bibtex" href="./locusgs.bib" title="BibTeX" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./assets/ui/style.css" />
+    <link rel="stylesheet" href="./assets/ui/refinement.css" />
+    <script src="./assets/ui/refinement.js" defer></script>
+    <script src="./assets/ui/media.js" defer></script>
+    <script src="./assets/ui/viewer.js" defer></script>
+    <link rel="stylesheet" href="./assets/ui/training.css" />
+    <script src="./assets/ui/training.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#viewer">Skip to interactive viewer</a>
+    <header>
+      <div class="shell bar">
+        <a class="venue" href="#top">ICLR 2027</a>
+        <nav id="nav" aria-label="Page sections">
+          <a href="#demo-video">Video</a>
+          <a href="#refinement">Refinement</a>
+          <a href="#viewer">3D Viewer</a>
+          <a href="#compare">Comparison</a>
+          <a href="#results">Rendering</a>
+          <a href="#training">Training</a>
+          <a href="#citation">Citation</a>
+        </nav>
+        <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Navigation">
+          <svg
+            aria-hidden="true"
+            class="icon menu"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            stroke-width="1.7"
+          >
+            <path d="M3 8h18M3 16h18" />
+          </svg>
+          <svg
+            aria-hidden="true"
+            class="icon close"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            stroke-width="1.7"
+          >
+            <path d="M5 5l14 14M5 19 19 5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="paper-head">
+          <div class="cloud left"></div>
+          <div class="cloud right"></div>
+          <div class="shell paper-lockup">
             <h1 class="paper-title">
-              <span class="paper-name">
-                <span class="brand-mark" aria-hidden="true">
-                  <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="30" cy="28" r="6.5" fill="#6CAB11"/>
-                    <circle cx="30" cy="28" r="16" stroke="#6CAB11" stroke-opacity="0.20" stroke-width="2.2"/>
-                    <path d="M34 31.5C36.8 33.9 40.2 36.1 44 38.1C46.8 39.6 49.7 40.9 52.5 42" stroke="#6CAB11" stroke-opacity="0.32" stroke-width="2.4" stroke-linecap="round"/>
-                    <circle cx="39.2" cy="34.8" r="3.1" fill="#C8792A"/>
-                    <circle cx="45.8" cy="38.6" r="2.7" fill="#D9923B"/>
-                    <circle cx="52" cy="42" r="2.9" fill="#E6B15C"/>
-                  </svg>
-                </span>
-                <span>LocusGS</span>
-              </span>
-              <span class="paper-tagline">Spatially Grounded Tokens for Feed-Forward 3D Gaussian Splatting</span>
+              <span class="paper-name brand">LocusGS</span>
+              <span class="paper-tagline"
+                >Spatially Grounded Tokens for<br />
+                Feed-Forward 3D Gaussian Splatting</span
+              >
             </h1>
-            <div class="paper-authors">
-              Wenyu Li, Sidun Liu, Tongrui Hu, Peng Qiao, Yong Dou
-            </div>
-            <div class="paper-affiliation">
-              <span class="placeholder">National University of Defense Technology</span><!-- Fill in affiliation here -->
-            </div>
-            <div class="paper-meta">
-              <strong>Project Page</strong> · Interactive viewer for anchor layout, Gaussian grouping, attention structure, and method comparison.
-            </div>
-            <div class="paper-actions" aria-label="Project links">
-              <a class="paper-action" href="https://arxiv.org/abs/2608.12825" target="_blank" rel="noopener noreferrer">
+            <p class="paper-authors">
+              <a href="https://leo-frank.github.io/" target="_blank" rel="noopener">Wenyu Li</a>
+              <span>Sidun Liu</span>
+              <span>Tongrui Hu</span>
+              <span>Peng Qiao</span>
+              <span>Yong Dou</span>
+            </p>
+            <p class="paper-affiliation">National University of Defense Technology</p>
+            <div class="paper-actions">
+              <a
+                class="paper-action"
+                href="https://arxiv.org/abs/2608.12825"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M7 3.5h7l3 3V20.5H7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                  <path d="M14 3.5v3h3M9.5 10h5M9.5 13h5M9.5 16h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  <path
+                    d="M7 3.5h7l3 3V20.5H7z"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M14 3.5v3h3M9.5 10h5M9.5 13h5M9.5 16h3.5"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
                 </svg>
                 <span>Paper</span>
               </a>
-              <a class="paper-action secondary" href="https://github.com/leo-frank/LocusGS" target="_blank" rel="noopener noreferrer">
+              <a
+                class="paper-action secondary"
+                href="https://github.com/leo-frank/LocusGS"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.26c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.74.08-.74 1.2.08 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.48.99.11-.77.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23A11.5 11.5 0 0 1 12 6.93c1.02 0 2.05.14 3.01.42 2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.6-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/>
+                  <path
+                    d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.26c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.74.08-.74 1.2.08 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.48.99.11-.77.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23A11.5 11.5 0 0 1 12 6.93c1.02 0 2.05.14 3.01.42 2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.6-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"
+                  />
                 </svg>
                 <span>GitHub</span>
               </a>
+              <a class="paper-action secondary" href="#viewer"
+                ><svg
+                  aria-hidden="true"
+                  class="icon box"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  stroke-width="1.7"
+                >
+                  <path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10" />
+                </svg>
+                3D Viewer</a
+              >
             </div>
           </div>
         </div>
-        <div class="hero-tools">
-          <div class="theme-inline">
-            <span class="theme-inline-label">Theme</span>
-            <div class="segmented" id="themeGroup">
-              <button class="seg-btn" data-theme="light">Light</button>
-              <button class="seg-btn active" data-theme="dark">Dark</button>
-            </div>
+        <section class="shell video-shell" id="demo-video" aria-label="Project video">
+          <div class="film">
+            <button id="watch" aria-label="Play the LocusGS project video">
+              <span class="panels" aria-hidden="true">
+                <span
+                  ><img alt="" src="assets/figures/sculpture-rgb.jpg" /><img
+                    alt=""
+                    src="assets/figures/sculpture-depth.png"
+                /></span>
+                <span
+                  ><img alt="" src="assets/figures/court-rgb.jpg" /><img
+                    alt=""
+                    src="assets/figures/court-depth.png"
+                /></span>
+                <span
+                  ><img alt="" src="assets/figures/carousel-rgb.jpg" /><img
+                    alt=""
+                    src="assets/figures/carousel-depth.png"
+                /></span>
+              </span>
+              <span class="watch-button"
+                ><svg
+                  aria-hidden="true"
+                  class="icon play"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  stroke-width="1.7"
+                >
+                  <path d="M6 4l13 8-13 8z" fill="currentColor" /></svg
+              ></span>
+              <span class="film-caption">Project video</span><time datetime="PT1M49S">1:49</time>
+            </button>
+            <video
+              controls
+              playsinline
+              preload="none"
+              aria-label="Project demo video"
+              src="video.mp4"
+              hidden
+            ></video>
+            <button id="closeVideo" hidden aria-label="Close video">
+              <svg
+                aria-hidden="true"
+                class="icon close"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                stroke-width="1.7"
+              >
+                <path d="M5 5l14 14M5 19 19 5" />
+              </svg>
+            </button>
           </div>
-        </div>
+          <p class="abstract">
+            <strong class="brand">LocusGS</strong> gives each token a 3D anchor with a center and a radius. As
+            the decoder refines these anchors, each token gathers evidence from nearby image rays and predicts a
+            local group of Gaussians.
+          </p>
+        </section>
       </div>
-
-      <section class="video-shell" id="demo-video">
-        <div class="video-head">
-          <h2 class="video-title">Video</h2>
-          <!-- <p class="video-subtitle">
-            A short walkthrough clip to give a quick verview.
-          </p> -->
+      <section id="refinement" class="shell part">
+        <div class="head">
+          <h2>Progressive refinement <em>in GlobalSplat with our spatial grounding</em></h2>
         </div>
-        <div class="demo-video-wrap">
-          <article class="video-card demo-video-card">
-            <div class="video-frame">
-              <video controls autoplay muted loop playsinline preload="metadata" aria-label="Project demo video">
-                <source src="./video.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="viewer-shell" id="viewer">
-        <div class="viewer-head">
-          <div class="viewer-head-copy">
-            <div class="viewer-kicker">Interactive Viewer</div>
-            <h2 class="viewer-shell-title">Inspect grounded tokens, Gaussian groups, and attention in 3D.</h2>
-            <p class="viewer-shell-subtitle">
-              Explore exported scenes with interactive controls for query selection, visualization mode, and local structure.
-            </p>
+        <figure class="refine-figure" aria-label="Anchor positions across decoding rounds">
+          <div class="refine-steps">
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge the input views">
+              <span class="refine-media refine-inputs">
+                <img
+                  width="296"
+                  height="296"
+                  src="./assets/figures/refinement/view-1.jpg"
+                  alt="First view of the bedroom and headboard"
+                />
+                <img
+                  width="296"
+                  height="296"
+                  src="./assets/figures/refinement/view-2.jpg"
+                  alt="Bedroom viewed from across the room"
+                />
+                <img
+                  width="296"
+                  height="296"
+                  src="./assets/figures/refinement/view-3.jpg"
+                  alt="Third view of the bedroom window and bed"
+                />
+              </span>
+              <span class="refine-label">Input views</span>
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge the initial anchors">
+              <span class="refine-media"
+                ><img
+                  width="468"
+                  height="884"
+                  src="./assets/figures/refinement/step-0.webp"
+                  alt="Anchors in a tight cluster"
+              /></span>
+              <span class="refine-label">Initial</span>
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge anchors after round 1">
+              <span class="refine-media"
+                ><img
+                  width="898"
+                  height="884"
+                  src="./assets/figures/refinement/step-1.webp"
+                  alt="Anchors spread out into a rounded shell"
+              /></span>
+              <span class="refine-label">Round 1</span>
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge anchors after round 2">
+              <span class="refine-media"
+                ><img
+                  width="898"
+                  height="884"
+                  src="./assets/figures/refinement/step-2.webp"
+                  alt="The walls and ceiling start to emerge"
+              /></span>
+              <span class="refine-label">Round 2</span>
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge anchors after round 3">
+              <span class="refine-media"
+                ><img
+                  width="898"
+                  height="884"
+                  src="./assets/figures/refinement/step-3.webp"
+                  alt="Anchors align with the corner and the bed"
+              /></span>
+              <span class="refine-label">Round 3</span>
+            </button>
+            <button type="button" aria-haspopup="dialog" aria-label="Enlarge anchors after round 4">
+              <span class="refine-media"
+                ><img
+                  width="898"
+                  height="884"
+                  src="./assets/figures/refinement/step-4.webp"
+                  alt="The final anchors trace the room and the bed"
+              /></span>
+              <span class="refine-label">Round 4</span>
+            </button>
           </div>
+        </figure>
+        <dialog id="refineDialog" aria-labelledby="refineTitle">
+          <div class="refine-toolbar">
+            <h3 id="refineTitle" aria-live="polite">Progressive refinement</h3>
+            <button id="refineDismiss" type="button" aria-label="Close enlarged view" autofocus>
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 5l14 14M5 19 19 5" />
+              </svg>
+            </button>
+          </div>
+          <div id="refineFocus"></div>
+          <div class="refine-controls">
+            <button id="refinePrev" type="button" aria-label="Previous stage">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 12H4l6-6M4 12l6 6" />
+              </svg>
+            </button>
+            <div id="refineTrack" role="group" aria-label="Choose a stage"></div>
+            <button id="refineNext" type="button" aria-label="Next stage">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16l-6-6M20 12l-6 6" />
+              </svg>
+            </button>
+          </div>
+        </dialog>
+      </section>
+      <section class="shell viewer-shell part" id="viewer">
+        <div class="head">
+          <h2>Interactive 3D viewer</h2>
         </div>
-        <div class="boot-status" id="bootStatus" hidden></div>
         <div class="stage">
-          <div class="stage-grid">
           <aside class="sidebar">
-            <div class="controls">
-              <div class="control-group">
-                <div class="control-label">Scene</div>
-                <div class="field">
-                  <select id="sceneSelect"></select>
-                </div>
-                <div class="preview-box" style="margin-top:10px;">
-                  <img id="scenePreview" alt="scene preview" />
-                </div>
+            <div class="control-group scene">
+              <label class="control-label" for="sceneSelect">Scene</label>
+              <select id="sceneSelect"></select>
+              <div class="preview-box"><img id="scenePreview" alt="Four input views" /></div>
+            </div>
+            <div class="control-group modes">
+              <div class="control-label">Visualization</div>
+              <div class="segmented" id="modeGroup">
+                <button class="seg-btn" data-mode="anchors">Anchors</button>
+                <button class="seg-btn active" data-mode="gaussians">Gaussians</button>
+                <button class="seg-btn" data-mode="anchor-gs" title="Gaussians grouped by anchor">
+                  <span class="wide">Anchor → GS</span><span class="compact">Group</span>
+                </button>
+                <button class="seg-btn" data-mode="selfattn">Attention</button>
               </div>
-
-              <div class="control-group">
-                <div class="control-label">Anchor token</div>
-                <div class="row">
-                  <div class="field">
-                    <input id="anchorInput" type="text" value="666" placeholder="e.g. 666" />
-                  </div>
-                  <button class="seg-btn" id="randomBtn">Random</button>
-                </div>
-                <div class="segmented" style="margin-top:10px;">
-                  <button class="seg-btn" id="prevBtn">Prev</button>
-                  <button class="seg-btn" id="nextBtn">Next</button>
-                </div>
+            </div>
+            <div class="control-group" id="query">
+              <label class="control-label" for="anchorInput">Anchor token</label>
+              <div class="field">
+                <button id="prevBtn" aria-label="Previous token">
+                  <svg
+                    aria-hidden="true"
+                    class="icon back"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke-width="1.7"
+                  >
+                    <path d="M15 6l-6 6 6 6" />
+                  </svg>
+                </button>
+                <input id="anchorInput" type="text" inputmode="numeric" value="666" maxlength="5" />
+                <button id="nextBtn" aria-label="Next token">
+                  <svg
+                    aria-hidden="true"
+                    class="icon next"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke-width="1.7"
+                  >
+                    <path d="M9 6l6 6-6 6" />
+                  </svg>
+                </button>
+                <button id="randomBtn" title="Random token" aria-label="Random token">
+                  <svg
+                    aria-hidden="true"
+                    class="icon shuffle"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke-width="1.7"
+                  >
+                    <path d="M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3c1 0 2-1 3-2m6-9 3-1h3m-3-3 3 3-3 3" />
+                  </svg>
+                </button>
               </div>
-
-              <div class="control-group">
-                <div class="control-label">Visualization mode</div>
-                <div class="segmented" id="modeGroup">
-                  <button class="seg-btn" data-mode="anchors">All Anchors</button>
-                  <button class="seg-btn active" data-mode="gaussians">All Gaussians</button>
-                  <button class="seg-btn" data-mode="anchor-gs">Anchor → GS</button>
-                  <button class="seg-btn" data-mode="selfattn">Self-Attn Top-K</button>
-                </div>
-              </div>
-
-              <div class="control-group" id="topkGroup">
-                <div class="control-label">Self-attn top-k</div>
-                <div class="field">
-                  <input id="topkRange" type="range" min="1" max="128" value="128" />
-                </div>
-                <div class="mono">Top-K = <span id="topkValue">128</span></div>
-              </div>
-
-              <div class="control-group">
-                <div class="control-label">Display toggles</div>
-                <label class="toggle" id="toggleRowCams"><input type="checkbox" checked id="toggleCams"> Input cameras</label>
-                <label class="toggle" id="toggleRowAllAnchors"><input type="checkbox" checked id="toggleAllAnchors"> All anchors</label>
-                <label class="toggle" id="toggleRowAllGs"><input type="checkbox" checked id="toggleAllGs"> All Gaussians</label>
-                <label class="toggle" id="toggleRowRadius"><input type="checkbox" id="toggleRadius"> Anchor radius</label>
-              </div>
+            </div>
+            <div class="control-group hidden" id="topkGroup">
+              <label class="control-label" for="topkRange">Top K <span id="topkValue">16</span></label>
+              <input id="topkRange" type="range" min="1" max="64" value="16" />
+            </div>
+            <div class="control-group layers">
+              <label class="toggle" id="toggleRowCams"
+                ><input type="checkbox" checked id="toggleCams" /> Input cameras</label
+              >
+              <label class="toggle" id="toggleRowAllAnchors"
+                ><input type="checkbox" checked id="toggleAllAnchors" /> All anchors</label
+              >
+              <label class="toggle" id="toggleRowAllGs"
+                ><input type="checkbox" checked id="toggleAllGs" /> All Gaussians</label
+              >
+              <label class="toggle" id="toggleRowRadius"
+                ><input type="checkbox" id="toggleRadius" /> Anchor radius</label
+              >
             </div>
           </aside>
-
-          <section class="viewer">
+          <div class="viewer">
             <div class="viewer-topline">
               <div>
-                <h2 class="viewer-title" id="viewerTitle">Anchor-centered Gaussian group</h2>
-                <div class="viewer-meta" id="viewerMeta">
-                  Selected anchor decodes a local Gaussian group around a refined 3D anchor state.
+                <h3 id="viewerTitle">Gaussian cloud</h3>
+                <div class="stats">
+                  <span><span id="statAnchors">1,024</span> anchors</span><span class="sep"> · </span
+                  ><span><span id="statGaussians">65,536</span> Gaussians</span>
                 </div>
               </div>
-              <div class="mode-pill" id="modePill">Anchor → GS</div>
-            </div>
-
-            <div class="stats">
-              <div class="stat"><div class="k">Scene</div><div class="v" id="statScene">-</div></div>
-              <div class="stat"><div class="k">Anchors</div><div class="v" id="statAnchors">-</div></div>
-              <div class="stat"><div class="k">Gaussians</div><div class="v" id="statGaussians">-</div></div>
-            </div>
-
-            <div class="viewer-card">
-              <div id="plotlyViewer"></div>
-            </div>
-
-            <div class="legend-row">
-              <div class="legend">
-                <h3>Current selection</h3>
-                <p id="legendLeft">
-                  Query anchor 666 is highlighted in red. Child Gaussians appear in warm orange,
-                  while the context cloud stays in low-opacity gray.
-                </p>
+              <div class="bar-tools">
+                <button id="zoomOut" aria-label="Zoom out" title="Zoom out">
+                  <svg
+                    aria-hidden="true"
+                    class="icon minus"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke-width="1.7"
+                  >
+                    <path d="M4 12h16" />
+                  </svg></button
+                ><button id="zoomIn" aria-label="Zoom in" title="Zoom in">
+                  <svg
+                    aria-hidden="true"
+                    class="icon plus"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke-width="1.7"
+                  >
+                    <path d="M4 12h16M12 4v16" />
+                  </svg>
+                </button>
+                <button id="reset" aria-label="Reset view" title="Reset view">
+                  <svg
+                    aria-hidden="true"
+                    class="icon reset"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke-width="1.7"
+                  >
+                    <path d="M4 4v6h6M4 10a8.25 8.25 0 1 1 1.6 7.5" />
+                  </svg>
+                </button>
+                <button id="expand" aria-pressed="false" aria-label="Expand viewer" title="Expand viewer">
+                  <svg
+                    aria-hidden="true"
+                    class="icon expand"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke-width="1.7"
+                  >
+                    <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" />
+                  </svg>
+                  <svg
+                    aria-hidden="true"
+                    class="icon close"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    stroke-width="1.7"
+                  >
+                    <path d="M5 5l14 14M5 19 19 5" />
+                  </svg>
+                </button>
               </div>
-              <div class="legend">
-                <h3>Interaction hint</h3>
-                <p id="legendRight">
-                  Use mode switches to change the emphasis. "Anchor → GS" is the default because
-                  it best communicates LocusGS design.
-                </p>
-              </div>
             </div>
-          </section>
-        </div>
+            <div
+              id="plotlyViewer"
+              role="group"
+              class="plot"
+              tabindex="0"
+              aria-keyshortcuts="+ - 0"
+              aria-label="Interactive Gaussian point cloud"
+            ></div>
+            <div class="boot-status" role="status" id="bootStatus">Loading reconstruction…</div>
+            <div id="legendLeft" hidden>
+              <span id="tokenLegend" hidden><span>Anchor</span><span>Gaussians</span></span>
+              <span id="radiusLegend" hidden></span>
+            </div>
+          </div>
         </div>
       </section>
-    </section>
-
-    <section class="compare-shell">
-      <div class="compare-head">
-        <div>
-          <h2 class="compare-title">TokenGS vs LocusGS</h2>
-          <p class="compare-subtitle">
-            <span class="compare-subtitle-line">
-              Compare token-level Gaussian organization directly in 3D. <strong>By default</strong>, both panels show
-              <strong>only the full Gaussian cloud</strong>.
-            </span>
-            <span class="compare-subtitle-line">
-              Enter a <strong>query index</strong> to highlight the <strong>corresponding Gaussian group</strong>.
-            </span>
-          </p>
-        </div>
-        <div class="compare-controls">
-          <div class="field">
-            <input id="compareQueryInput" type="text" placeholder="Leave empty for GS only" />
-          </div>
-        </div>
-      </div>
-
-      <div class="compare-grid">
-        <article class="compare-card">
-          <div class="compare-kicker">Left</div>
-          <h3>TokenGS</h3>
-          <p>All TokenGS Gaussians stay visible as the global organization baseline. Query-specific GS are highlighted in orange.</p>
-          <div class="compare-plot" id="comparePlotTokenGS"></div>
-        </article>
-
-        <article class="compare-card">
-          <div class="compare-kicker">Right</div>
-          <h3>LocusGS</h3>
-          <p>All LocusGS Gaussians stay visible as the global organization baseline. Query-specific GS are highlighted in orange.</p>
-          <div class="compare-plot" id="comparePlotLocusGS"></div>
-        </article>
-      </div>
-
-      <div class="compare-note">
-        Global GS remain visible in both panels at all times. Adding a query index overlays only the corresponding GS group, making local organization differences readable without losing the full-scene context.
-      </div>
-    </section>
-
-    <section class="video-shell">
-      <div class="video-head">
-        <h2 class="video-title">Rendering & Depth Comparison</h2>
-        <p class="video-subtitle">
-          Switch scenes below and compare the two methods across RGB rendering and depth in a fixed 2 by 2 matrix.
-        </p>
-      </div>
-
-      <div class="scene-tabs" id="videoSceneTabs"></div>
-
-      <div class="video-matrix">
-        <div></div>
-        <div class="video-col-head">TokenGS</div>
-        <div class="video-col-head">LocusGS</div>
-
-        <div class="video-row-head">Render</div>
-        <article class="video-card">
-          <div class="video-frame">
-            <video class="bare-video" id="videoTokenRender" autoplay muted loop playsinline preload="metadata"></video>
-            <div class="video-placeholder" id="videoTokenRenderPlaceholder">Render video unavailable</div>
-          </div>
-        </article>
-
-        <article class="video-card">
-          <div class="video-frame">
-            <video class="bare-video" id="videoAnchorRender" autoplay muted loop playsinline preload="metadata"></video>
-            <div class="video-placeholder" id="videoAnchorRenderPlaceholder">Render video unavailable</div>
-          </div>
-        </article>
-
-        <div class="video-row-head">Depth</div>
-        <article class="video-card">
-          <div class="video-frame">
-            <video class="bare-video" id="videoTokenDepth" autoplay muted loop playsinline preload="metadata"></video>
-            <div class="video-placeholder" id="videoTokenDepthPlaceholder">Depth video unavailable</div>
-          </div>
-        </article>
-
-        <article class="video-card">
-          <div class="video-frame">
-            <video class="bare-video" id="videoAnchorDepth" autoplay muted loop playsinline preload="metadata"></video>
-            <div class="video-placeholder" id="videoAnchorDepthPlaceholder">Depth video unavailable</div>
-          </div>
-        </article>
-      </div>
-
-    </section>
-
-    <section class="training-shell">
-      <div class="training-head">
-        <h2 class="training-title">Training Convergence</h2>
-        <p class="training-subtitle">
-          We further visualize the optimization dynamics on both datasets. Each block groups the two core training-time metrics and shows how LocusGS and TokenGS evolve over epochs.
-        </p>
-      </div>
-
-      <div class="training-blocks">
-        <section class="training-block">
-          <div class="training-block-head">
-            <div>
-              <h3 class="training-block-title">DL3DV</h3>
-
+      <section class="shell part compare-shell" id="compare">
+        <div class="head">
+          <h2>TokenGS <em>vs.</em> <span class="brand">LocusGS</span></h2>
+          <div id="cloudControls" role="group" aria-label="Scene and token">
+            <select id="compareScene" aria-label="Comparison scene"></select>
+            <div class="field">
+              <label for="compareQueryInput">Token</label
+              ><input
+                type="text"
+                inputmode="numeric"
+                id="compareQueryInput"
+                title="Token indices are independent across models"
+                maxlength="5"
+                placeholder="All"
+              />
+              <button id="randomCompare" aria-label="Random comparison token" title="Random token">
+                <svg
+                  aria-hidden="true"
+                  class="icon shuffle"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  stroke-width="1.7"
+                >
+                  <path d="M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3c1 0 2-1 3-2m6-9 3-1h3m-3-3 3 3-3 3" />
+                </svg>
+              </button>
+              <button id="clearCompare" aria-label="Show all tokens" title="Show all tokens">
+                <svg
+                  aria-hidden="true"
+                  class="icon clear"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  stroke-width="1.7"
+                >
+                  <path d="M5 5l14 14M5 19 19 5" />
+                </svg>
+              </button>
             </div>
           </div>
-          <div class="training-grid">
-            <article class="training-card">
-              <h4 class="training-card-title">Train Loss</h4>
-              <div class="training-frame">
-                <video class="bare-video" id="trainingDl3dvLoss" autoplay muted loop playsinline preload="metadata"></video>
-                <div class="training-placeholder" id="trainingDl3dvLossPlaceholder">DL3DV train-loss video unavailable</div>
-              </div>
-            </article>
-            <article class="training-card">
-              <h4 class="training-card-title">Validation PSNR</h4>
-              <div class="training-frame">
-                <video class="bare-video" id="trainingDl3dvPsnr" autoplay muted loop playsinline preload="metadata"></video>
-                <div class="training-placeholder" id="trainingDl3dvPsnrPlaceholder">DL3DV validation-PSNR video unavailable</div>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section class="training-block">
-          <div class="training-block-head">
-            <div>
-              <h3 class="training-block-title">RE10K</h3>
-
+        </div>
+        <div class="compare-grid" id="cloudPair">
+          <article class="compare-card">
+            <h3>TokenGS</h3>
+            <div class="bar-tools" role="group" aria-label="TokenGS camera">
+              <button type="button" data-camera="out" aria-label="Zoom out" title="Zoom out">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 12h16" />
+                </svg></button
+              ><button type="button" data-camera="in" aria-label="Zoom in" title="Zoom in">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 12h16M12 4v16" />
+                </svg></button
+              ><button type="button" data-camera="reset" aria-label="Reset view" title="Reset view">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 4v6h6M4 10a8.25 8.25 0 1 1 1.6 7.5" />
+                </svg>
+              </button>
             </div>
+            <div
+              role="group"
+              class="compare-plot plot"
+              tabindex="0"
+              aria-keyshortcuts="+ - 0"
+              id="comparePlotTokenGS"
+              aria-label="TokenGS"
+            ></div>
+          </article>
+          <article class="compare-card">
+            <h3 class="brand">LocusGS</h3>
+            <div class="bar-tools" role="group" aria-label="LocusGS camera">
+              <button type="button" data-camera="out" aria-label="Zoom out" title="Zoom out">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 12h16" />
+                </svg></button
+              ><button type="button" data-camera="in" aria-label="Zoom in" title="Zoom in">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 12h16M12 4v16" />
+                </svg></button
+              ><button type="button" data-camera="reset" aria-label="Reset view" title="Reset view">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 4v6h6M4 10a8.25 8.25 0 1 1 1.6 7.5" />
+                </svg>
+              </button>
+            </div>
+            <div
+              role="group"
+              class="compare-plot plot"
+              tabindex="0"
+              aria-keyshortcuts="+ - 0"
+              id="comparePlotLocusGS"
+              aria-label="LocusGS"
+            ></div>
+          </article>
+          <div class="boot-status" role="status" id="compareStatus">Loading both models…</div>
+        </div>
+      </section>
+      <section class="shell part video-shell" id="results">
+        <div class="head">
+          <h2>Rendering</h2>
+        </div>
+        <div class="scene-tabs" id="videoSceneTabs" role="group" aria-label="Video scenes"></div>
+        <div class="results-stage">
+          <div class="video-matrix">
+            <div class="video-col-head">TokenGS</div>
+            <div class="video-col-head brand">LocusGS</div>
+
+            <article class="video-card">
+              <div class="video-frame" data-label="RGB">
+                <video
+                  class="clip"
+                  aria-label="TokenGS color"
+                  id="videoTokenRender"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                ></video>
+                <div class="video-placeholder" id="videoTokenRenderPlaceholder">Render video unavailable</div>
+              </div>
+            </article>
+
+            <article class="video-card">
+              <div class="video-frame" data-label="RGB">
+                <video
+                  class="clip"
+                  aria-label="LocusGS color"
+                  id="videoAnchorRender"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                ></video>
+                <div class="video-placeholder" id="videoAnchorRenderPlaceholder">Render video unavailable</div>
+              </div>
+            </article>
+
+            <article class="video-card">
+              <div class="video-frame" data-label="Depth">
+                <video
+                  class="clip"
+                  aria-label="TokenGS depth"
+                  id="videoTokenDepth"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                ></video>
+                <div class="video-placeholder" id="videoTokenDepthPlaceholder">Depth video unavailable</div>
+              </div>
+            </article>
+
+            <article class="video-card">
+              <div class="video-frame" data-label="Depth">
+                <video
+                  class="clip"
+                  aria-label="LocusGS depth"
+                  id="videoAnchorDepth"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                ></video>
+                <div class="video-placeholder" id="videoAnchorDepthPlaceholder">Depth video unavailable</div>
+              </div>
+            </article>
           </div>
-          <div class="training-grid">
-            <article class="training-card">
-              <h4 class="training-card-title">Train Loss</h4>
-              <div class="training-frame">
-                <video class="bare-video" id="trainingRe10kLoss" autoplay muted loop playsinline preload="metadata"></video>
-                <div class="training-placeholder" id="trainingRe10kLossPlaceholder">RE10K train-loss video unavailable</div>
-              </div>
-            </article>
-            <article class="training-card">
-              <h4 class="training-card-title">Validation PSNR</h4>
-              <div class="training-frame">
-                <video class="bare-video" id="trainingRe10kPsnr" autoplay muted loop playsinline preload="metadata"></video>
-                <div class="training-placeholder" id="trainingRe10kPsnrPlaceholder">RE10K validation-PSNR video unavailable</div>
-              </div>
-            </article>
+
+          <div class="timeline">
+            <button aria-label="Play rendering comparison" data-title="rendering comparison">
+              <svg
+                aria-hidden="true"
+                class="icon play"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                stroke-width="1.7"
+              >
+                <path d="M6 4l13 8-13 8z" fill="currentColor" />
+              </svg>
+              <svg
+                aria-hidden="true"
+                class="icon pause"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                stroke-width="1.7"
+              >
+                <path d="M8 5v14M16 5v14" stroke-width="4" />
+              </svg></button
+            ><input
+              type="range"
+              aria-label="rendering comparison timeline"
+              step="1"
+              min="0"
+              max="1000"
+              value="0"
+            /><output>0.00 s</output>
+          </div>
+        </div>
+      </section>
+      <section id="training" class="shell part training-shell">
+        <div class="head">
+          <h2>Training convergence</h2>
+          <div class="epoch-controls">
+            <button type="button" class="epoch-play" title="Replay training curves">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path
+                  data-icon="Replay"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3 3v5h5M3 8a7.2 7.2 0 1 1 .6 5.5"
+                />
+                <path data-icon="Play" d="M5.5 3 17 10 5.5 17Z" />
+                <path data-icon="Pause" d="M5 3.5h3.5v13H5zm6.5 0H15v13h-3.5z" />
+              </svg>
+              <span>Replay</span>
+            </button>
+            <input
+              id="training-epoch"
+              type="range"
+              min="-1"
+              max="299"
+              step="1"
+              value="299"
+              aria-label="Training epoch for all four charts"
+            />
+            <label for="training-epoch">Epoch <strong>299</strong></label>
+          </div>
+        </div>
+        <section class="epoch-set">
+          <h3>DL3DV</h3>
+          <div class="epoch-pair">
+            <figure data-run="dl3dv_loss_train">
+              <figcaption>Training loss <span aria-label="Lower is better">↓</span></figcaption>
+            </figure>
+            <figure data-run="dl3dv_psnr_eval">
+              <figcaption>
+                Validation PSNR <small>(dB)</small> <span aria-label="Higher is better">↑</span>
+              </figcaption>
+            </figure>
           </div>
         </section>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const isFileProtocol = window.location.protocol === 'file:';
-    const plotlyLocalPath = './assets/plotly-2.35.2.min.js';
-    const plotlyCdnPath = 'https://cdn.plot.ly/plotly-2.35.2.min.js';
-    const offlineViewerBasePath = './assets/viewer_js/';
-    const scriptLoadCache = new Map();
-
-    const modes = {
-      anchors: {
-        pill: 'All Anchors',
-        title: 'All anchors in 3D space',
-        meta: 'Show the full anchor layout as a spatial prior.',
-        left: 'All anchors are shown as a neutral gray global cloud. This mode focuses on spatial distribution, not a selected query.',
-        right: 'Use anchor radius here to inspect how anchor support varies across the full layout.',
-      },
-      gaussians: {
-        pill: 'All Gaussians',
-        title: 'Full Gaussian cloud',
-        meta: 'Show the final renderable primitive layout.',
-        left: 'All Gaussian centers form the final scene representation. Use low opacity for context.',
-        right: 'This mode is useful for checking whether the reconstructed geometry is coherent.',
-      },
-      'anchor-gs': {
-        pill: 'Anchor → GS',
-        title: 'Anchor-centered Gaussian group',
-        meta: 'A selected anchor and the Gaussian group decoded from it.',
-        left: 'The query anchor is shown in red, and its child Gaussians are shown in orange over the scene context.',
-        right: 'This mode best exposes LocusGS: each token decodes a local Gaussian group around its 3D anchor.',
-      },
-      selfattn: {
-        pill: 'Self-Attn Top-K',
-        title: 'Position-aware self-attention',
-        meta: 'A selected token connected to its top-k attended anchors.',
-        left: 'The query anchor remains red, query child Gaussians remain orange, and top-k attended anchors are colored by self-attention weight.',
-        right: 'This mode reveals how tokens communicate in the current 3D anchor layout.',
-      },
-    };
-
-    const state = {
-      manifest: null,
-      sceneMeta: null,
-      sceneData: null,
-      compare: {
-        tokenManifest: null,
-        anchorManifest: null,
-        tokenScene: null,
-        anchorScene: null,
-        queryIdx: null,
-      },
-      videoCompare: {
-        activeSceneId: null,
-      },
-      theme: 'dark',
-      mode: 'gaussians',
-      queryIdx: 666,
-      topk: 128,
-      toggles: {
-        cams: true,
-        allAnchors: true,
-        allGs: true,
-        radius: false,
-      },
-    };
-
-    const el = {
-      sceneSelect: document.getElementById('sceneSelect'),
-      scenePreview: document.getElementById('scenePreview'),
-      anchorInput: document.getElementById('anchorInput'),
-      randomBtn: document.getElementById('randomBtn'),
-      prevBtn: document.getElementById('prevBtn'),
-      nextBtn: document.getElementById('nextBtn'),
-      modeGroup: document.getElementById('modeGroup'),
-      topkGroup: document.getElementById('topkGroup'),
-      topkRange: document.getElementById('topkRange'),
-      topkValue: document.getElementById('topkValue'),
-      toggleCams: document.getElementById('toggleCams'),
-      toggleRowCams: document.getElementById('toggleRowCams'),
-      toggleAllAnchors: document.getElementById('toggleAllAnchors'),
-      toggleRowAllAnchors: document.getElementById('toggleRowAllAnchors'),
-      toggleAllGs: document.getElementById('toggleAllGs'),
-      toggleRowAllGs: document.getElementById('toggleRowAllGs'),
-      toggleRadius: document.getElementById('toggleRadius'),
-      toggleRowRadius: document.getElementById('toggleRowRadius'),
-      viewerTitle: document.getElementById('viewerTitle'),
-      viewerMeta: document.getElementById('viewerMeta'),
-      legendLeft: document.getElementById('legendLeft'),
-      legendRight: document.getElementById('legendRight'),
-      modePill: document.getElementById('modePill'),
-      plotlyViewer: document.getElementById('plotlyViewer'),
-      statScene: document.getElementById('statScene'),
-      statAnchors: document.getElementById('statAnchors'),
-      statGaussians: document.getElementById('statGaussians'),
-      compareQueryInput: document.getElementById('compareQueryInput'),
-      comparePlotTokenGS: document.getElementById('comparePlotTokenGS'),
-      comparePlotLocusGS: document.getElementById('comparePlotLocusGS'),
-      themeGroup: document.getElementById('themeGroup'),
-      videoSceneTabs: document.getElementById('videoSceneTabs'),
-      videoTokenRender: document.getElementById('videoTokenRender'),
-      videoAnchorRender: document.getElementById('videoAnchorRender'),
-      videoTokenDepth: document.getElementById('videoTokenDepth'),
-      videoAnchorDepth: document.getElementById('videoAnchorDepth'),
-      videoTokenRenderPlaceholder: document.getElementById('videoTokenRenderPlaceholder'),
-      videoAnchorRenderPlaceholder: document.getElementById('videoAnchorRenderPlaceholder'),
-      videoTokenDepthPlaceholder: document.getElementById('videoTokenDepthPlaceholder'),
-      videoAnchorDepthPlaceholder: document.getElementById('videoAnchorDepthPlaceholder'),
-      trainingDl3dvLoss: document.getElementById('trainingDl3dvLoss'),
-      trainingDl3dvPsnr: document.getElementById('trainingDl3dvPsnr'),
-      trainingRe10kLoss: document.getElementById('trainingRe10kLoss'),
-      trainingRe10kPsnr: document.getElementById('trainingRe10kPsnr'),
-      trainingDl3dvLossPlaceholder: document.getElementById('trainingDl3dvLossPlaceholder'),
-      trainingDl3dvPsnrPlaceholder: document.getElementById('trainingDl3dvPsnrPlaceholder'),
-      trainingRe10kLossPlaceholder: document.getElementById('trainingRe10kLossPlaceholder'),
-      trainingRe10kPsnrPlaceholder: document.getElementById('trainingRe10kPsnrPlaceholder'),
-      bootStatus: document.getElementById('bootStatus'),
-    };
-
-    const videoCompareBasePath = './assets/videos/supplementary_videos';
-    const defaultMainSceneId = 'scene_00001';
-    const videoCompareScenes = [
-      'scene_007',
-      'scene_008',
-      'scene_025',
-      'scene_067',
-      'scene_072',
-      'scene_082',
-      'scene_084',
-      'scene_108',
-      'scene_117',
-      'scene_126',
-    ].map((sceneId) => ({
-      id: sceneId,
-      label: sceneId,
-      tokenRender: `${videoCompareBasePath}/${sceneId}/tokengs_offical_v4-pred.mp4`,
-      anchorRender: `${videoCompareBasePath}/${sceneId}/anchorgs_raidus_finetune_80epochs-pred.mp4`,
-      tokenDepth: `${videoCompareBasePath}/${sceneId}/tokengs_offical_v4-depth.mp4`,
-      anchorDepth: `${videoCompareBasePath}/${sceneId}/anchorgs_raidus_finetune_80epochs-depth.mp4`,
-    }));
-    const trainingVideoSources = {
-      dl3dvLoss: './assets/training/dl3dv_loss_train.mp4',
-      dl3dvPsnr: './assets/training/dl3dv_psnr_eval.mp4',
-      re10kLoss: './assets/training/re10k_loss_train.mp4',
-      re10kPsnr: './assets/training/re10k_psnr_eval.mp4',
-    };
-
-    function showBootStatus(message) {
-      el.bootStatus.textContent = message;
-      el.bootStatus.hidden = false;
-    }
-
-    function clearBootStatus() {
-      el.bootStatus.hidden = true;
-      el.bootStatus.textContent = '';
-    }
-
-    function loadScriptOnce(src) {
-      const resolved = new URL(src, window.location.href).href;
-      if (scriptLoadCache.has(resolved)) return scriptLoadCache.get(resolved);
-
-      const promise = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = src;
-        script.async = false;
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error(`failed to load script: ${src}`));
-        document.head.appendChild(script);
-      });
-
-      scriptLoadCache.set(resolved, promise);
-      return promise;
-    }
-
-    async function ensurePlotlyLoaded() {
-      if (window.Plotly) return;
-
-      try {
-        await loadScriptOnce(plotlyLocalPath);
-      } catch (localErr) {
-        try {
-          await loadScriptOnce(plotlyCdnPath);
-        } catch (cdnErr) {
-          throw new Error('Plotly could not be loaded from either the local bundle or the CDN.');
-        }
-      }
-
-      if (!window.Plotly) {
-        throw new Error('Plotly loaded unsuccessfully.');
-      }
-    }
-
-    function normalizeBasePath(path) {
-      return path.endsWith('/') ? path : `${path}/`;
-    }
-
-    function modelNameFromBasePath(basePath) {
-      const normalized = normalizeBasePath(basePath).replace(/\/$/, '');
-      return normalized.slice(normalized.lastIndexOf('/') + 1);
-    }
-
-    async function fetchJson(path, label) {
-      const res = await fetch(path);
-      if (!res.ok) throw new Error(`failed to load ${label}`);
-      return res.json();
-    }
-
-    async function loadJsonResource(basePath, relPath) {
-      const normalizedBase = normalizeBasePath(basePath);
-      if (!isFileProtocol) {
-        return fetchJson(`${normalizedBase}${relPath}`, relPath);
-      }
-
-      const modelName = modelNameFromBasePath(normalizedBase);
-      const store = window.__LOCUSGS_OFFLINE__ || { manifests: {}, scenes: {} };
-      const isManifest = relPath === 'manifest.json';
-      const cacheKey = isManifest ? modelName : `${modelName}/${relPath}`;
-      const bucket = isManifest ? store.manifests : store.scenes;
-      if (bucket[cacheKey]) return bucket[cacheKey];
-
-      const scriptPath = `${offlineViewerBasePath}${modelName}/${relPath.replace(/\.json$/, '.js')}`;
-      await loadScriptOnce(scriptPath);
-
-      const updatedStore = window.__LOCUSGS_OFFLINE__ || { manifests: {}, scenes: {} };
-      const updatedBucket = isManifest ? updatedStore.manifests : updatedStore.scenes;
-      if (!updatedBucket[cacheKey]) {
-        throw new Error(`missing offline data payload for ${cacheKey}`);
-      }
-      return updatedBucket[cacheKey];
-    }
-
-    function clampQuery(q) {
-      const n = state.sceneData?.num_anchors ?? 1;
-      return Math.max(0, Math.min(n - 1, q));
-    }
-
-    function currentThemeColors() {
-      return state.theme === 'dark'
-        ? { text: '#f4f4ef', outline: 'rgba(255,255,255,0.22)', colorbarBg: 'rgba(8,8,8,0.20)' }
-        : { text: '#201914', outline: 'rgba(70,56,40,0.18)', colorbarBg: 'rgba(255,255,255,0.62)' };
-    }
-
-    function setTheme(theme) {
-      state.theme = theme;
-      document.body.dataset.theme = theme;
-      el.themeGroup.querySelectorAll('button[data-theme]').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.theme === theme);
-      });
-      try {
-        window.localStorage.setItem('interactive-anchor-viewer-theme', theme);
-      } catch (err) {
-        // Ignore storage failures and keep the current in-memory theme.
-      }
-      renderPlot();
-      renderComparePlots();
-    }
-
-    function setVideoSource(videoEl, placeholderEl, src) {
-      if (src) {
-        if (videoEl.getAttribute('src') !== src) {
-          videoEl.src = src;
-          videoEl.load();
-        }
-        placeholderEl.style.display = 'none';
-      } else {
-        videoEl.removeAttribute('src');
-        videoEl.load();
-        placeholderEl.style.display = '';
-      }
-    }
-
-    function renderVideoCompare() {
-      const scene = videoCompareScenes.find(item => item.id === state.videoCompare.activeSceneId) || videoCompareScenes[0];
-      if (!scene) return;
-      state.videoCompare.activeSceneId = scene.id;
-      el.videoSceneTabs.querySelectorAll('button[data-scene-id]').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.sceneId === scene.id);
-      });
-      setVideoSource(el.videoTokenRender, el.videoTokenRenderPlaceholder, scene.tokenRender);
-      setVideoSource(el.videoAnchorRender, el.videoAnchorRenderPlaceholder, scene.anchorRender);
-      setVideoSource(el.videoTokenDepth, el.videoTokenDepthPlaceholder, scene.tokenDepth);
-      setVideoSource(el.videoAnchorDepth, el.videoAnchorDepthPlaceholder, scene.anchorDepth);
-    }
-
-    function initVideoCompare() {
-      el.videoSceneTabs.innerHTML = '';
-      videoCompareScenes.forEach((scene) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'scene-tab';
-        btn.dataset.sceneId = scene.id;
-        btn.textContent = scene.label;
-        el.videoSceneTabs.appendChild(btn);
-      });
-      state.videoCompare.activeSceneId = videoCompareScenes[0]?.id ?? null;
-      renderVideoCompare();
-    }
-
-    function initTrainingVideos() {
-      setVideoSource(el.trainingDl3dvLoss, el.trainingDl3dvLossPlaceholder, trainingVideoSources.dl3dvLoss);
-      setVideoSource(el.trainingDl3dvPsnr, el.trainingDl3dvPsnrPlaceholder, trainingVideoSources.dl3dvPsnr);
-      setVideoSource(el.trainingRe10kLoss, el.trainingRe10kLossPlaceholder, trainingVideoSources.re10kLoss);
-      setVideoSource(el.trainingRe10kPsnr, el.trainingRe10kPsnrPlaceholder, trainingVideoSources.re10kPsnr);
-    }
-
-    function setMode(mode) {
-      state.mode = mode;
-      const m = modes[mode];
-      el.viewerTitle.textContent = m.title;
-      el.viewerMeta.textContent = m.meta;
-      el.legendLeft.textContent = m.left;
-      el.legendRight.textContent = m.right;
-      el.modePill.textContent = m.pill;
-      el.modeGroup.querySelectorAll('button[data-mode]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === mode);
-      });
-      syncToggleVisibility();
-      renderPlot();
-    }
-
-    function setToggleRowVisible(rowEl, visible) {
-      rowEl.classList.toggle('hidden', !visible);
-    }
-
-    function syncToggleVisibility() {
-      const mode = state.mode;
-      el.topkGroup.classList.toggle('hidden', mode !== 'selfattn');
-      setToggleRowVisible(el.toggleRowCams, true);
-      setToggleRowVisible(el.toggleRowAllAnchors, mode === 'anchor-gs');
-      setToggleRowVisible(el.toggleRowAllGs, mode === 'anchor-gs');
-      setToggleRowVisible(el.toggleRowRadius, mode === 'anchor-gs');
-    }
-
-    function getSceneBasePath() {
-      return './assets/viewer/LocusGS_radius/';
-    }
-
-    function getCompareBasePaths() {
-      return {
-        token: './assets/viewer/tokenGS/',
-        anchor: './assets/viewer/LocusGS_radius/',
-      };
-    }
-
-    async function loadManifest() {
-      state.manifest = await loadJsonResource(getSceneBasePath(), 'manifest.json');
-      el.sceneSelect.innerHTML = '';
-      let defaultIndex = 0;
-      state.manifest.scenes.forEach((scene, idx) => {
-        const opt = document.createElement('option');
-        opt.value = idx;
-        opt.textContent = `${scene.scene_id}`;
-        el.sceneSelect.appendChild(opt);
-        if (scene.scene_id === defaultMainSceneId) defaultIndex = idx;
-      });
-      el.sceneSelect.value = String(defaultIndex);
-    }
-
-    async function loadScene(index) {
-      state.sceneMeta = state.manifest.scenes[index];
-      state.sceneData = await loadJsonResource(getSceneBasePath(), state.sceneMeta.path);
-      state.queryIdx = clampQuery(parseInt(el.anchorInput.value || '0', 10));
-      el.anchorInput.value = state.queryIdx;
-      el.scenePreview.src = `${getSceneBasePath()}${state.sceneMeta.scene_id}/${state.sceneData.preview_image}`;
-      el.statScene.textContent = state.sceneData.scene_id;
-      el.statAnchors.textContent = state.sceneData.num_anchors;
-      el.statGaussians.textContent = state.sceneData.all_gs_xyz.length;
-      const maxTopk = Math.min(state.sceneData.self_topk_ids[0]?.length || 1, 128);
-      el.topkRange.max = String(maxTopk);
-      state.topk = Math.min(state.topk, maxTopk);
-      el.topkRange.value = state.topk;
-      el.topkValue.textContent = state.topk;
-      renderPlot();
-      await loadCompareData(index);
-    }
-
-    async function loadCompareData(index) {
-      const base = getCompareBasePaths();
-      const [tokenManifest, anchorManifest] = await Promise.all([
-        loadJsonResource(base.token, 'manifest.json'),
-        loadJsonResource(base.anchor, 'manifest.json'),
-      ]);
-      state.compare.tokenManifest = tokenManifest;
-      state.compare.anchorManifest = anchorManifest;
-
-      const tokenMeta = state.compare.tokenManifest.scenes[index];
-      const anchorMeta = state.compare.anchorManifest.scenes[index];
-      if (!tokenMeta || !anchorMeta) throw new Error(`comparison scene index ${index} missing`);
-
-      const [tokenScene, anchorScene] = await Promise.all([
-        loadJsonResource(base.token, tokenMeta.path),
-        loadJsonResource(base.anchor, anchorMeta.path),
-      ]);
-      state.compare.tokenScene = tokenScene;
-      state.compare.anchorScene = anchorScene;
-
-      const maxQ = Math.min(
-        state.compare.tokenScene.num_tokens ?? state.compare.tokenScene.num_anchors ?? 0,
-        state.compare.anchorScene.num_anchors ?? state.compare.anchorScene.num_tokens ?? 0,
-      );
-      renderComparePlots();
-    }
-
-    function makeCameraWireframe(c2w, scale = 0.05) {
-      const pts = [
-        [0.0, 0.0, 0.0],
-        [-0.5 * scale, -0.5 * scale, 1.0 * scale],
-        [ 0.5 * scale, -0.5 * scale, 1.0 * scale],
-        [ 0.5 * scale,  0.5 * scale, 1.0 * scale],
-        [-0.5 * scale,  0.5 * scale, 1.0 * scale],
-      ];
-      const ptsWorld = pts.map((p) => {
-        const x = c2w[0][0] * p[0] + c2w[0][1] * p[1] + c2w[0][2] * p[2] + c2w[0][3];
-        const y = c2w[1][0] * p[0] + c2w[1][1] * p[1] + c2w[1][2] * p[2] + c2w[1][3];
-        const z = c2w[2][0] * p[0] + c2w[2][1] * p[1] + c2w[2][2] * p[2] + c2w[2][3];
-        return [x, y, z];
-      });
-      return ptsWorld;
-    }
-
-    function addCameraTraces(data, c2w, color = '#4E79A7', showLegend = false) {
-      const [o, tl, tr, br, bl] = makeCameraWireframe(c2w, 0.05);
-      const edges = [[o, tl], [o, tr], [o, br], [o, bl], [tl, tr], [tr, br], [br, bl], [bl, tl]];
-      const xs = [], ys = [], zs = [];
-      edges.forEach(([a, b]) => {
-        xs.push(a[0], b[0], null);
-        ys.push(a[1], b[1], null);
-        zs.push(a[2], b[2], null);
-      });
-      data.push({
-        type: 'scatter3d',
-        mode: 'lines',
-        x: xs, y: ys, z: zs,
-        line: { color, width: 4 },
-        hoverinfo: 'skip',
-        showlegend: showLegend,
-        name: 'Input cameras',
-      });
-    }
-
-    function addContextAnchors(data, scene) {
-      data.push({
-        type: 'scatter3d',
-        mode: 'markers',
-        x: scene.all_anchor_xyz.map(p => p[0]),
-        y: scene.all_anchor_xyz.map(p => p[1]),
-        z: scene.all_anchor_xyz.map(p => p[2]),
-        marker: { size: 8.0, color: 'rgba(100,100,100,0.58)', opacity: 1 },
-        hoverinfo: 'skip',
-        showlegend: false,
-      });
-    }
-
-    function addContextGs(data, scene) {
-      data.push({
-        type: 'scatter3d',
-        mode: 'markers',
-        x: scene.all_gs_context_xyz.map(p => p[0]),
-        y: scene.all_gs_context_xyz.map(p => p[1]),
-        z: scene.all_gs_context_xyz.map(p => p[2]),
-        marker: {
-          size: 2,
-          color: scene.all_gs_context_rgb.map(rgb => `rgb(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)})`),
-          opacity: 0.42,
-        },
-        hoverinfo: 'skip',
-        showlegend: false,
-      });
-    }
-
-    function addQueryAnchor(data, scene, queryIdx) {
-      const q = scene.all_anchor_xyz[queryIdx];
-      data.push({
-        type: 'scatter3d',
-        mode: 'markers',
-        x: [q[0]], y: [q[1]], z: [q[2]],
-        marker: {
-          size: 10,
-          color: '#E15759',
-          opacity: 1,
-          symbol: 'circle',
-          line: { color: 'black', width: 2 },
-        },
-        hovertemplate: `query anchor ${queryIdx}<extra></extra>`,
-        showlegend: false,
-      });
-    }
-
-    function childGsForQuery(scene, queryIdx) {
-      const xs = [], ys = [], zs = [];
-      const owner = scene.gs_owner_anchor_idx || scene.gs_owner_token_idx || scene.gs_owner_idx;
-      if (!owner) return { xs, ys, zs };
-      for (let i = 0; i < owner.length; i += 1) {
-        if (owner[i] === queryIdx) {
-          xs.push(scene.all_gs_xyz[i][0]);
-          ys.push(scene.all_gs_xyz[i][1]);
-          zs.push(scene.all_gs_xyz[i][2]);
-        }
-      }
-      return { xs, ys, zs };
-    }
-
-    function addQueryGs(data, scene, queryIdx) {
-      const gs = childGsForQuery(scene, queryIdx);
-      data.push({
-        type: 'scatter3d',
-        mode: 'markers',
-        x: gs.xs, y: gs.ys, z: gs.zs,
-        marker: { size: 4, color: '#F28E2B', opacity: 0.9 },
-        hoverinfo: 'skip',
-        showlegend: false,
-      });
-    }
-
-    function addAnchorRadius(data, scene, queryIdx) {
-      if (!scene.anchor_radius) return;
-      const q = scene.all_anchor_xyz[queryIdx];
-      const radius = scene.anchor_radius[queryIdx];
-      const nTheta = 28;
-      const nPhi = 16;
-      const xs = [];
-      const ys = [];
-      const zs = [];
-      const iIdx = [];
-      const jIdx = [];
-      const kIdx = [];
-      for (let pi = 0; pi < nPhi; pi += 1) {
-        const phi = Math.PI * pi / (nPhi - 1);
-        for (let ti = 0; ti < nTheta; ti += 1) {
-          const theta = 2 * Math.PI * ti / (nTheta - 1);
-          xs.push(q[0] + radius * Math.sin(phi) * Math.cos(theta));
-          ys.push(q[1] + radius * Math.sin(phi) * Math.sin(theta));
-          zs.push(q[2] + radius * Math.cos(phi));
-        }
-      }
-      for (let pi = 0; pi < nPhi - 1; pi += 1) {
-        for (let ti = 0; ti < nTheta - 1; ti += 1) {
-          const a = pi * nTheta + ti;
-          const b = a + 1;
-          const c = a + nTheta;
-          const d = c + 1;
-          iIdx.push(a, a);
-          jIdx.push(c, d);
-          kIdx.push(d, b);
-        }
-      }
-      data.push({
-        type: 'mesh3d',
-        x: xs,
-        y: ys,
-        z: zs,
-        i: iIdx,
-        j: jIdx,
-        k: kIdx,
-        opacity: 0.24,
-        color: 'rgba(225,87,89,0.30)',
-        hovertemplate: `anchor radius=${radius.toFixed(4)}<extra></extra>`,
-        flatshading: false,
-        lighting: {
-          ambient: 0.8,
-          diffuse: 0.45,
-          fresnel: 0.08,
-          roughness: 0.95,
-          specular: 0.05,
-        },
-        lightposition: { x: 200, y: 200, z: 200 },
-      });
-    }
-
-    function addAllAnchorsMode(data, scene) {
-      data.push({
-        type: 'scatter3d',
-        mode: 'markers',
-        x: scene.all_anchor_xyz.map(p => p[0]),
-        y: scene.all_anchor_xyz.map(p => p[1]),
-        z: scene.all_anchor_xyz.map(p => p[2]),
-        marker: { size: 3.2, color: 'rgba(108,108,108,0.72)', opacity: 0.72 },
-        hoverinfo: 'skip',
-        showlegend: false,
-      });
-    }
-
-    function addAllGaussiansMode(data, scene) {
-      data.push({
-        type: 'scatter3d',
-        mode: 'markers',
-        x: scene.all_gs_context_xyz.map(p => p[0]),
-        y: scene.all_gs_context_xyz.map(p => p[1]),
-        z: scene.all_gs_context_xyz.map(p => p[2]),
-        marker: {
-          size: 2,
-          color: scene.all_gs_context_rgb.map(rgb => `rgb(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)})`),
-          opacity: 0.42,
-        },
-        hoverinfo: 'skip',
-        showlegend: false,
-      });
-    }
-
-    function addSelfAttnMode(data, scene, queryIdx, topk) {
-      const themeColors = currentThemeColors();
-      const q = scene.all_anchor_xyz[queryIdx];
-      const ids = scene.self_topk_ids[queryIdx].slice(0, topk);
-      const w = scene.self_topk_weights[queryIdx].slice(0, topk);
-      const minW = Math.min(...w);
-      const maxW = Math.max(...w);
-      const wn = w.map(v => (v - minW) / (maxW - minW + 1e-8));
-
-      data.push({
-        type: 'scatter3d',
-        mode: 'markers',
-        x: ids.map(i => scene.all_anchor_xyz[i][0]),
-        y: ids.map(i => scene.all_anchor_xyz[i][1]),
-        z: ids.map(i => scene.all_anchor_xyz[i][2]),
-        marker: {
-          size: wn.map(v => 5 + 8 * v),
-          color: w,
-          colorscale: 'Plasma',
-          opacity: 0.95,
-          colorbar: {
-            orientation: 'h',
-            thickness: 16,
-            len: 0.26,
-            x: 0.97,
-            xanchor: 'right',
-            y: 0.015,
-            yanchor: 'bottom',
-            tickfont: { color: themeColors.text, size: 12 },
-            outlinecolor: themeColors.outline,
-            outlinewidth: 1,
-            bgcolor: themeColors.colorbarBg,
-          },
-        },
-        text: ids.map((id, idx) => `id=${id}, attn=${w[idx].toFixed(5)}`),
-        hovertemplate: '%{text}<extra></extra>',
-        showlegend: false,
-      });
-
-      ids.forEach((id, idx) => {
-        const p = scene.all_anchor_xyz[id];
-        data.push({
-          type: 'scatter3d',
-          mode: 'lines',
-          x: [q[0], p[0]],
-          y: [q[1], p[1]],
-          z: [q[2], p[2]],
-          line: {
-            color: `rgba(225,87,89,${(0.42 + 0.48 * wn[idx]).toFixed(3)})`,
-            width: 2.2 + 4.8 * wn[idx],
-          },
-          hoverinfo: 'skip',
-          showlegend: false,
-        });
-      });
-    }
-
-    function buildData() {
-      const scene = state.sceneData;
-      const queryIdx = state.queryIdx;
-      const data = [];
-
-      if (state.toggles.cams) {
-        scene.c2w_input.forEach((c2w, idx) => addCameraTraces(data, c2w, '#4E79A7', idx === 0));
-      }
-
-      if (state.mode === 'anchors') {
-        addAllAnchorsMode(data, scene);
-        if (state.toggles.radius) addAnchorRadius(data, scene, queryIdx);
-      } else if (state.mode === 'gaussians') {
-        addAllGaussiansMode(data, scene);
-      } else if (state.mode === 'anchor-gs') {
-        if (state.toggles.allGs) addContextGs(data, scene);
-        if (state.toggles.allAnchors) addContextAnchors(data, scene);
-        addQueryGs(data, scene, queryIdx);
-        addQueryAnchor(data, scene, queryIdx);
-        if (state.toggles.radius) addAnchorRadius(data, scene, queryIdx);
-      } else if (state.mode === 'selfattn') {
-        addContextAnchors(data, scene);
-        addSelfAttnMode(data, scene, queryIdx, state.topk);
-        addQueryAnchor(data, scene, queryIdx);
-        addQueryGs(data, scene, queryIdx);
-      }
-
-      return data;
-    }
-
-    function plotLayout() {
-      return {
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        showlegend: false,
-        margin: { l: 0, r: 0, t: 0, b: 28 },
-        scene: {
-          xaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
-          yaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
-          zaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
-          bgcolor: 'rgba(255,255,255,0)',
-          aspectmode: 'data',
-          dragmode: 'orbit',
-          camera: {
-            eye: { x: 1.6, y: 1.45, z: 1.2 },
-            up: { x: 0, y: 0, z: 1 },
-          },
-        },
-      };
-    }
-
-    function comparePlotLayout() {
-      return {
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        showlegend: false,
-        margin: { l: 0, r: 0, t: 0, b: 0 },
-        scene: {
-          xaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
-          yaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
-          zaxis: { visible: false, showbackground: false, showgrid: false, zeroline: false, showticklabels: false, title: '' },
-          bgcolor: 'rgba(255,255,255,0)',
-          aspectmode: 'data',
-          dragmode: 'orbit',
-          camera: {
-            eye: { x: 1.45, y: 1.25, z: 1.05 },
-            up: { x: 0, y: 0, z: 1 },
-          },
-        },
-      };
-    }
-
-    function renderPlot() {
-      if (!state.sceneData) return;
-      Plotly.react(el.plotlyViewer, buildData(), plotLayout(), { displayModeBar: false, responsive: true });
-    }
-
-    function buildCompareData(scene, queryIdx) {
-      const data = [];
-      data.push({
-        type: 'scatter3d',
-        mode: 'markers',
-        x: scene.all_gs_xyz.map(p => p[0]),
-        y: scene.all_gs_xyz.map(p => p[1]),
-        z: scene.all_gs_xyz.map(p => p[2]),
-        marker: {
-          size: 2,
-          color: scene.all_gs_rgb.map(rgb => `rgb(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)})`),
-          opacity: 0.42,
-        },
-        hoverinfo: 'skip',
-        showlegend: false,
-      });
-
-      if (Number.isInteger(queryIdx) && queryIdx >= 0) {
-        const gs = childGsForQuery(scene, queryIdx);
-        data.push({
-          type: 'scatter3d',
-          mode: 'markers',
-          x: gs.xs,
-          y: gs.ys,
-          z: gs.zs,
-          marker: {
-            size: 4.6,
-            color: '#F28E2B',
-            opacity: 0.92,
-          },
-          hovertemplate: `query=${queryIdx}<extra></extra>`,
-          showlegend: false,
-        });
-      }
-      return data;
-    }
-
-    function renderComparePlots() {
-      if (!state.compare.tokenScene || !state.compare.anchorScene) return;
-      const q = state.compare.queryIdx;
-      Plotly.react(
-        el.comparePlotTokenGS,
-        buildCompareData(state.compare.tokenScene, q),
-        comparePlotLayout(),
-        { displayModeBar: false, responsive: true },
-      );
-      Plotly.react(
-        el.comparePlotLocusGS,
-        buildCompareData(state.compare.anchorScene, q),
-        comparePlotLayout(),
-        { displayModeBar: false, responsive: true },
-      );
-    }
-
-    function attachEvents() {
-      el.sceneSelect.addEventListener('change', async (e) => {
-        await loadScene(parseInt(e.target.value, 10));
-      });
-      el.anchorInput.addEventListener('change', () => {
-        state.queryIdx = clampQuery(parseInt(el.anchorInput.value || '0', 10));
-        el.anchorInput.value = state.queryIdx;
-        renderPlot();
-      });
-      el.randomBtn.addEventListener('click', () => {
-        state.queryIdx = Math.floor(Math.random() * (state.sceneData?.num_anchors ?? 1));
-        el.anchorInput.value = state.queryIdx;
-        renderPlot();
-      });
-      el.prevBtn.addEventListener('click', () => {
-        state.queryIdx = clampQuery(state.queryIdx - 1);
-        el.anchorInput.value = state.queryIdx;
-        renderPlot();
-      });
-      el.nextBtn.addEventListener('click', () => {
-        state.queryIdx = clampQuery(state.queryIdx + 1);
-        el.anchorInput.value = state.queryIdx;
-        renderPlot();
-      });
-      el.modeGroup.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-mode]');
-        if (!btn) return;
-        setMode(btn.dataset.mode);
-      });
-      el.themeGroup.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-theme]');
-        if (!btn) return;
-        setTheme(btn.dataset.theme);
-      });
-      el.topkRange.addEventListener('input', () => {
-        state.topk = parseInt(el.topkRange.value, 10);
-        el.topkValue.textContent = state.topk;
-        if (state.mode === 'selfattn') renderPlot();
-      });
-      el.toggleCams.addEventListener('change', () => { state.toggles.cams = el.toggleCams.checked; renderPlot(); });
-      el.toggleAllAnchors.addEventListener('change', () => { state.toggles.allAnchors = el.toggleAllAnchors.checked; renderPlot(); });
-      el.toggleAllGs.addEventListener('change', () => { state.toggles.allGs = el.toggleAllGs.checked; renderPlot(); });
-      el.toggleRadius.addEventListener('change', () => { state.toggles.radius = el.toggleRadius.checked; renderPlot(); });
-      el.compareQueryInput.addEventListener('change', () => {
-        const raw = el.compareQueryInput.value.trim();
-        if (raw === '') {
-          state.compare.queryIdx = null;
-        } else {
-          const parsed = parseInt(raw, 10);
-          state.compare.queryIdx = Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
-        }
-        renderComparePlots();
-      });
-      el.videoSceneTabs.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-scene-id]');
-        if (!btn) return;
-        state.videoCompare.activeSceneId = btn.dataset.sceneId;
-        renderVideoCompare();
-      });
-    }
-
-    async function boot() {
-      clearBootStatus();
-      try {
-        const savedTheme = window.localStorage.getItem('interactive-anchor-viewer-theme');
-        if (savedTheme === 'light' || savedTheme === 'dark') {
-          state.theme = savedTheme;
-        }
-      } catch (err) {
-        // Ignore storage failures and continue with the default light theme.
-      }
-      await ensurePlotlyLoaded();
-      await loadManifest();
-      attachEvents();
-      initVideoCompare();
-      initTrainingVideos();
-      setTheme(state.theme);
-      setMode('gaussians');
-      await loadScene(parseInt(el.sceneSelect.value || '0', 10));
-    }
-
-    boot().catch((err) => {
-      console.error(err);
-      showBootStatus(err.message || 'The page failed to initialize.');
-    });
-  </script>
-</body>
+        <section class="epoch-set">
+          <h3>RealEstate10K</h3>
+          <div class="epoch-pair">
+            <figure data-run="re10k_loss_train">
+              <figcaption>Training loss <span aria-label="Lower is better">↓</span></figcaption>
+            </figure>
+            <figure data-run="re10k_psnr_eval">
+              <figcaption>
+                Validation PSNR <small>(dB)</small> <span aria-label="Higher is better">↑</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      </section>
+      <section id="citation" class="shell part" aria-labelledby="citationHeading">
+        <div class="head">
+          <h2 id="citationHeading">Citation</h2>
+          <div class="bib-actions">
+            <a href="./locusgs.bib" download="locusgs.bib" aria-label="Download BibTeX" title="Download BibTeX">
+              <svg
+                class="icon"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+              </svg>
+            </a>
+            <button id="copyBib" type="button">
+              <svg
+                class="icon"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="9" y="9" width="12" height="12" rx="2" />
+                <path d="M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1" />
+              </svg>
+              <span aria-live="polite">Copy BibTeX</span>
+            </button>
+          </div>
+        </div>
+        <pre><code id="bib"><span class="key">@inproceedings</span>{<span class="brand">li2027locusgs</span>,
+<span class="bib-field">  <span class="key">title</span>     = {{<span class="brand">LocusGS</span>}: Spatially Grounded Tokens for Feed-Forward {3D} Gaussian Splatting},</span>
+<span class="bib-field">  <span class="key">author</span>    = {Li, Wenyu and Liu, Sidun and Hu, Tongrui and Qiao, Peng and Dou, Yong},</span>
+<span class="bib-field">  <span class="key">booktitle</span> = {International Conference on Learning Representations},</span>
+<span class="bib-field">  <span class="key">year</span>      = {2027}</span>
+}</code></pre>
+      </section>
+    </main>
+    <footer class="shell">
+      <span><span class="brand">LocusGS</span> · ICLR 2027</span
+      ><a href="#top"
+        >Back to top
+        <svg
+          aria-hidden="true"
+          class="icon up"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          stroke-width="1.7"
+        >
+          <path d="M12 20V4m-7 7 7-7 7 7" /></svg
+      ></a>
+    </footer>
+  </body>
 </html>

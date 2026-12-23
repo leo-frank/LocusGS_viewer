@@ -1,0 +1,257 @@
+/* Linked TensorBoard curves */
+.training-shell {
+  --token: #9bb9e9;
+}
+.training-shell .head {
+  position: sticky;
+  top: var(--bar);
+  z-index: 3;
+  background: var(--bg);
+  padding-block: 8px;
+  margin-block: -8px 16px;
+}
+.epoch-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.epoch-play {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.epoch-play:hover,
+.epoch-play:focus-visible {
+  color: var(--accent);
+  background: var(--active);
+  border-color: var(--accent);
+}
+.epoch-play span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.epoch-play svg path:not([data-icon='Replay']) {
+  display: none;
+}
+.epoch-controls label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.epoch-controls strong {
+  width: 3ch;
+  font: 14px var(--mono);
+  color: var(--ink);
+  text-align: right;
+}
+#training-epoch {
+  --position: 100%;
+  --track: linear-gradient(to right, var(--accent) var(--position), var(--border) var(--position));
+  width: clamp(104px, 10vw, 144px);
+  min-width: 0;
+  appearance: none;
+  height: 36px;
+  border: 0;
+  background: transparent;
+}
+#training-epoch::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--track);
+  border-radius: 2px;
+}
+#training-epoch::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+#training-epoch::-moz-range-track {
+  height: 2px;
+  background: var(--track);
+  border-radius: 2px;
+}
+#training-epoch::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+}
+.epoch-set + .epoch-set {
+  margin-top: 30px;
+}
+.epoch-set h3 {
+  margin-bottom: 14px;
+  font-size: clamp(20px, 1.55vw, 24px);
+}
+.epoch-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.epoch-pair figure {
+  min-width: 0;
+  padding: clamp(15px, 1.55vw, 24px);
+  border: 1px solid var(--rule);
+  background: var(--base);
+  border-radius: 15px;
+  container-type: inline-size;
+}
+.epoch-pair figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 530;
+  letter-spacing: -0.013em;
+}
+.epoch-pair figcaption small,
+.epoch-pair figcaption span {
+  color: var(--muted);
+  font-weight: 420;
+}
+.epoch-pair figcaption strong {
+  margin-left: auto;
+  color: var(--text);
+  font: 13px var(--mono);
+  letter-spacing: 0;
+}
+.epoch-plot {
+  display: block;
+  width: 100%;
+  height: clamp(182px, 16vw, 226px);
+  margin-block: 10px 14px;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+}
+.epoch-plot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+.epoch-plot text {
+  fill: var(--muted);
+  font: 12px var(--mono);
+  letter-spacing: 0;
+}
+.epoch-plot .epoch-grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.epoch-plot .epoch-line {
+  stroke-width: 1.85;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.epoch-plot .epoch-cursor {
+  stroke: #ffffff60;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.epoch-plot circle {
+  stroke: var(--base);
+  stroke-width: 1.6;
+}
+.epoch-readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text);
+  font-size: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--rule);
+}
+.epoch-readout span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.epoch-readout span:first-child {
+  --series: var(--accent);
+  color: var(--accent);
+}
+.epoch-readout span:last-child {
+  --series: var(--token);
+}
+.epoch-readout span::before {
+  content: '';
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--series);
+}
+.epoch-readout b {
+  color: var(--series);
+  font: 16px var(--mono);
+  letter-spacing: -0.015em;
+}
+@container (max-width: 365px) {
+  .epoch-readout,
+  .epoch-pair figcaption strong {
+    font-size: 12px;
+  }
+  .epoch-readout span {
+    gap: 5px;
+  }
+  .epoch-readout span::before {
+    width: 10px;
+  }
+  .epoch-readout b {
+    font-size: 14px;
+  }
+  .epoch-pair figcaption {
+    font-size: 15px;
+    gap: 4px;
+  }
+}
+@container (max-width: 266px) {
+  .epoch-readout span::before,
+  .epoch-pair figcaption span {
+    display: none;
+  }
+  .epoch-pair figcaption {
+    font-size: 14px;
+  }
+}
+@media (max-width: 740px) {
+  .epoch-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .training-shell .head {
+    display: contents;
+  }
+  .epoch-controls {
+    position: sticky;
+    top: var(--bar);
+    z-index: 3;
+    margin-block: 3px 12px;
+    padding-block: 6px;
+    background: var(--bg);
+  }
+  #training-epoch {
+    width: clamp(110px, 32vw, 144px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .epoch-play {
+    transition: none;
+  }
+}
