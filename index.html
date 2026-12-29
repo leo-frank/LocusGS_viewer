@@ -23,10 +23,10 @@
     <meta name="citation_publication_date" content="2027" />
     <link rel="alternate" type="application/x-bibtex" href="./locusgs.bib" title="BibTeX" />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./assets/ui/style.css" />
+    <link rel="stylesheet" href="./assets/ui/style.css?v=2" />
     <link rel="stylesheet" href="./assets/ui/refinement.css" />
     <script src="./assets/ui/refinement.js" defer></script>
-    <script src="./assets/ui/media.js" defer></script>
+    <script src="./assets/ui/media.js?v=2" defer></script>
     <script src="./assets/ui/viewer.js" defer></script>
     <link rel="stylesheet" href="./assets/ui/training.css" />
     <script src="./assets/ui/training.js" defer></script>
@@ -181,16 +181,18 @@
                 >
                   <path d="M6 4l13 8-13 8z" fill="currentColor" /></svg
               ></span>
-              <span class="film-caption">Project video</span><time datetime="PT1M49S">1:49</time>
+              <span class="film-caption">Project video</span><time datetime="PT3M48S">3:48</time>
             </button>
             <video
               controls
               playsinline
               preload="none"
               aria-label="Project demo video"
-              src="video.mp4"
+              src="locusgs-2027.mp4"
               hidden
-            ></video>
+            >
+              <track kind="captions" label="English" srclang="en" src="locusgs-2027.en.vtt" />
+            </video>
             <button id="closeVideo" hidden aria-label="Close video">
               <svg
                 aria-hidden="true"
@@ -211,6 +213,9 @@
             the decoder refines these anchors, each token gathers evidence from nearby image rays and predicts a
             local group of Gaussians.
           </p>
+          <a class="previous-video" href="video.mp4" target="_blank" rel="noopener">
+            Previous video (1:49) <span aria-hidden="true">↗</span>
+          </a>
         </section>
       </div>
       <section id="refinement" class="shell part">

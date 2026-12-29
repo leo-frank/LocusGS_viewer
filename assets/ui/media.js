@@ -73,16 +73,7 @@
       /* The native player can still try the source URL. */
     }
   }
-  // The original file stays intact. Start at the first input views, after
-  // the baked-in title screen, with the full timeline still available.
   let prepared;
-  demo.addEventListener(
-    'loadedmetadata',
-    () => {
-      if (demo.duration > 4) demo.currentTime = 3.68;
-    },
-    { once: true },
-  );
 
   function switchVideo(open) {
     $('watch').hidden = open;
@@ -97,8 +88,12 @@
   }
   $('watch').onclick = async () => {
     switchVideo(true);
-    prepared ??= prepareDemo();
-    await prepared;
+    // Keep playback within the tap gesture on mobile. Only local preview
+    // servers may need the fallback for missing byte-range support.
+    if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+      prepared ??= prepareDemo();
+      await prepared;
+    }
     if (!demo.hidden) demo.play().catch(() => {});
   };
   $('closeVideo').onclick = () => switchVideo(false);
