@@ -4,7 +4,7 @@ Open `index.html` in a current WebGL-enabled browser. You can also run `python3 
 
 ## Page and data
 
-- The player starts the narrated [project video](locusgs-2027.mp4) at the title card. Optional English captions are in `locusgs-2027.en.vtt`. The [previous video](video.mp4) remains available at its original URL.
+- The player starts the narrated [project video](locusgs-2027.mp4) at the title card. Optional English captions are in `locusgs-2027.en.vtt`.
 - The header uses projections of the exported Gaussian centers for scenes 009 and 014. The poster pairs LocusGS renderings with their depth maps from `Figures/rendered_depth.pdf`.
 - The page uses a single dark theme. The project name uses #6CAB11. The project name uses Newsreader Italic. The full paper title, author names, affiliation, section headings and introduction also use Newsreader. Controls use Inter. Both variable fonts are bundled locally.
 - Progressive refinement uses the first eight images in `Figures/anchor_movements-globalsplat.pdf`, the figure included by `Figures/anchor_movements-globalsplat.tex`. The input JPEGs and lossless WebP exports of the original image/alpha pairs for the initial state and four rounds are in `assets/figures/refinement`. Colors are brightened on screen against the dark background. The sequence shows GlobalSplat with the proposed spatial grounding. The enlarged view steps through the recorded stages without interpolating positions.

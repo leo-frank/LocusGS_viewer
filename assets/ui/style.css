@@ -445,19 +445,6 @@ footer a:hover {
 .abstract strong {
   font-weight: 600;
 }
-.previous-video {
-  display: block;
-  width: fit-content;
-  margin: 10px auto 0;
-  padding-block: 6px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.previous-video:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .hero {
   padding-bottom: clamp(36px, 4.4vw, 62px);
 }
@@ -1296,9 +1283,6 @@ footer a {
     text-wrap: pretty;
     font-size: clamp(18px, 4.6vw, 21px);
     margin-top: 22px;
-  }
-  .previous-video {
-    margin-left: 0;
   }
   .hero {
     padding-bottom: 36px;
